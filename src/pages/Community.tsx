@@ -25,7 +25,7 @@ import antonyImage from '../assets/trainer-photo.png';
 import { countryCodes } from '../lib/countryCodes';
 import { startCommunityCheckout } from '../lib/communityCheckout';
 
-const COMBINED_ORIGINAL_PRICE = 100000; // ₹1,00,000 (1 Lakh)
+const COMBINED_ORIGINAL_PRICE = 70000; // ₹70,000 (20,000 + 30,000 + 20,000)
 const VALID_COUPONS = new Set(['AIANTONY']);
 
 const formatINR = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
@@ -79,7 +79,7 @@ const Community: React.FC = () => {
       setCouponInput(code);
       setCouponFeedback({
         type: 'success',
-        text: `Coupon ${code} applied! 50% OFF (₹50,000 saved) unlocked.`,
+        text: `Coupon ${code} applied! 50% OFF (₹35,000 saved) unlocked.`,
       });
     } else {
       setAppliedCoupon(null);
@@ -153,7 +153,7 @@ const Community: React.FC = () => {
         <link rel="canonical" href="https://course.techtycoon.in/community" />
         <meta
           name="description"
-          content="Join Tech Tycoon AI Community: Advance Live Claude Masterclass (20 Days), 10+ AI Bundle Platform Access, and Lifetime Access. Combined value ₹1,00,000 — 50% OFF with coupon."
+          content="Join Tech Tycoon AI Community: Advance Live Claude Masterclass (20 Days), 10+ AI Bundle Platform Access, and Lifetime Access. Combined value ₹70,000 — 50% OFF (₹35,000) with coupon."
         />
       </Helmet>
 
@@ -298,7 +298,7 @@ const Community: React.FC = () => {
                 <div className="pt-4 border-t border-slate-100 space-y-3">
                   <div className="flex items-baseline justify-between">
                     <span className="text-xs font-medium text-slate-500">Individual Value</span>
-                    <span className="text-2xl font-extrabold text-[#0B1B3F]">₹50,000</span>
+                    <span className="text-2xl font-extrabold text-[#0B1B3F]">₹20,000</span>
                   </div>
                   <Link
                     to="/advance_claude"
@@ -445,26 +445,53 @@ const Community: React.FC = () => {
               <div className="space-y-2.5 text-sm bg-slate-50 border border-slate-200 rounded-2xl p-4">
                 <div className="flex items-center justify-between text-slate-700">
                   <span>1. Advance Live Claude Masterclass (20 Days)</span>
-                  <span className="font-bold text-[#0B1B3F]">₹50,000</span>
+                  <span className="font-bold text-[#0B1B3F]">
+                    {appliedCoupon ? (
+                      <>
+                        <span className="line-through text-slate-400 font-normal mr-1.5">₹20,000</span>
+                        ₹10,000
+                      </>
+                    ) : (
+                      '₹20,000'
+                    )}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-slate-700">
                   <span>2. 10+ AI Bundle Platform Access</span>
-                  <span className="font-bold text-[#0B1B3F]">₹30,000</span>
+                  <span className="font-bold text-[#0B1B3F]">
+                    {appliedCoupon ? (
+                      <>
+                        <span className="line-through text-slate-400 font-normal mr-1.5">₹30,000</span>
+                        ₹15,000
+                      </>
+                    ) : (
+                      '₹30,000'
+                    )}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-slate-700">
                   <span>3. Lifetime Access (10+ AI Bundle Platform)</span>
-                  <span className="font-bold text-[#0B1B3F]">₹20,000</span>
+                  <span className="font-bold text-[#0B1B3F]">
+                    {appliedCoupon ? (
+                      <>
+                        <span className="line-through text-slate-400 font-normal mr-1.5">₹20,000</span>
+                        ₹10,000
+                      </>
+                    ) : (
+                      '₹20,000'
+                    )}
+                  </span>
                 </div>
                 <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between font-bold text-base">
                   <span className="text-[#0B1B3F]">Combined Total Price</span>
                   <span className={appliedCoupon ? 'line-through text-slate-400' : 'text-[#0B1B3F]'}>
-                    ₹1,00,000
+                    ₹70,000
                   </span>
                 </div>
                 {appliedCoupon && (
                   <div className="flex items-center justify-between text-emerald-700 font-bold">
                     <span>Coupon Applied ({appliedCoupon} — 50% OFF)</span>
-                    <span>- ₹50,000</span>
+                    <span>- ₹35,000</span>
                   </div>
                 )}
               </div>
@@ -531,7 +558,7 @@ const Community: React.FC = () => {
                 <div className="mt-2 flex items-center justify-center gap-2.5">
                   {appliedCoupon && (
                     <span className="text-lg text-slate-400 line-through font-semibold">
-                      ₹1,00,000
+                      ₹70,000
                     </span>
                   )}
                   <span className="text-4xl sm:text-5xl font-extrabold text-white">
@@ -540,7 +567,7 @@ const Community: React.FC = () => {
                 </div>
                 <p className="text-xs text-sky-200 font-medium mt-2">
                   {appliedCoupon
-                    ? 'You save ₹50,000 with 50% OFF coupon!'
+                    ? 'You save ₹35,000 with 50% OFF coupon!'
                     : 'Enter your coupon code to unlock 50% OFF'}
                 </p>
               </div>
@@ -733,7 +760,7 @@ const Community: React.FC = () => {
                   <p className="text-xs text-slate-500 mt-1">
                     Payable Amount:{' '}
                     {appliedCoupon && (
-                      <span className="line-through text-slate-400 mr-1.5">₹1,00,000</span>
+                      <span className="line-through text-slate-400 mr-1.5">₹70,000</span>
                     )}
                     <strong className="text-[#0B1B3F] text-sm">{formatINR(finalPrice)}</strong>{' '}
                     {appliedCoupon ? (
