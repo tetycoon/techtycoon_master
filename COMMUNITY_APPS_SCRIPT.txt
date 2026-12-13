@@ -13,7 +13,7 @@
  * Pricing & Coupons (0% GST — Flat Non-GST Invoice PDF):
  *   - Community 3-in-1 Bundle : ₹1,00,000 (Combined Price)
  *   - 50% OFF Coupon Code     : AIANTONY -> ₹50,000
- *   - Advance Live Claude     : ₹50,000 (20-Day Standalone Masterclass)
+ *   - Advance Live Claude     : ₹20,000 (20-Day Standalone Masterclass; ₹10,000 with AIANTONY)
  *   - Live ₹1 Test            : ₹1 for authorized test emails
  * ============================================================================
  */
@@ -66,7 +66,8 @@ const LANDING_LEAD_HEADERS = [
 const PRICING_CONFIG = {
   ORIGINAL_PRICE: 100000,
   DEFAULT_OFFER_PRICE: 100000,
-  ADVANCE_CLAUDE_PRICE: 50000,
+  ADVANCE_CLAUDE_PRICE: 20000,
+  ADVANCE_CLAUDE_COUPON_PRICE: 10000,
   COUPONS: {
     "AIANTONY": { price: 50000, discount: 50000, label: "AIANTONY (50% OFF — ₹50,000)" }
   }
@@ -302,7 +303,7 @@ function isAuthorizedLiveTest(email, amount) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const numAmount = Number(amount);
   if (TEST_EMAILS.indexOf(cleanEmail) === -1) return false;
-  return numAmount === 1 || isNaN(numAmount) || numAmount === 100000 || numAmount === 50000;
+  return numAmount === 1 || isNaN(numAmount) || numAmount === 100000 || numAmount === 50000 || numAmount === 20000 || numAmount === 10000;
 }
 
 function isExplicitOneRupeeTest(email, amount) {
@@ -313,7 +314,7 @@ function isExplicitOneRupeeTest(email, amount) {
 
 /**
  * Resolves the authoritative coupon & payable amount for Community & Advance Claude.
- * - product/route = "advance_claude" -> ₹50,000
+ * - product/route = "advance_claude" -> ₹20,000 (or ₹10,000 with AIANTONY)
  * - Community 3-in-1 Bundle with 50% coupon (AIANTONY) -> ₹50,000
  * - Community 3-in-1 Bundle without coupon -> ₹1,00,000
  * - Authorized test email requesting ₹1 (or testing) -> ₹1
@@ -326,9 +327,14 @@ function resolveBundlePricing(data) {
   const isAdvanceClaude = productKey === "advance_claude" || productKey === "/advance_claude";
 
   if (isAdvanceClaude) {
+    const hasCoupon = Boolean(PRICING_CONFIG.COUPONS[rawCoupon]);
+    const acPrice = hasCoupon ? PRICING_CONFIG.ADVANCE_CLAUDE_COUPON_PRICE : PRICING_CONFIG.ADVANCE_CLAUDE_PRICE;
+    const acDiscount = PRICING_CONFIG.ADVANCE_CLAUDE_PRICE - acPrice;
+    const effectiveAcCoupon = hasCoupon ? rawCoupon : "NONE";
+
     if (TEST_EMAILS.indexOf(email) !== -1 && (requestedAmount === 1 || data.isTest === true)) {
       return {
-        couponCode: rawCoupon || "NONE",
+        couponCode: effectiveAcCoupon,
         originalPrice: PRICING_CONFIG.ADVANCE_CLAUDE_PRICE,
         discountApplied: PRICING_CONFIG.ADVANCE_CLAUDE_PRICE - 1,
         payableAmount: 1,
@@ -337,12 +343,14 @@ function resolveBundlePricing(data) {
       };
     }
     return {
-      couponCode: rawCoupon || "NONE",
+      couponCode: effectiveAcCoupon,
       originalPrice: PRICING_CONFIG.ADVANCE_CLAUDE_PRICE,
-      discountApplied: 0,
-      payableAmount: PRICING_CONFIG.ADVANCE_CLAUDE_PRICE,
+      discountApplied: acDiscount,
+      payableAmount: acPrice,
       isTest: false,
-      packageLabel: "Advance Live Claude Masterclass — 20 Days (₹50,000)"
+      packageLabel: hasCoupon
+        ? "Advance Live Claude Masterclass — 20 Days (" + effectiveAcCoupon + " — ₹10,000)"
+        : "Advance Live Claude Masterclass — 20 Days (₹20,000)"
     };
   }
 

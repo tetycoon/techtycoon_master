@@ -129,7 +129,43 @@ const AdvanceClaude: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState<{ paymentId: string } | null>(null);
 
-  const COURSE_PRICE = 50000;
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null
+  );
+
+  const COURSE_PRICE = 20000;
+  const VALID_COUPONS = new Set(['AIANTONY']);
+  const finalPrice = appliedCoupon ? 10000 : COURSE_PRICE;
+
+  const applyCouponCode = (rawCode: string) => {
+    const code = rawCode.trim().toUpperCase();
+    if (!code) {
+      setCouponFeedback({ type: 'error', text: 'Please enter a coupon code.' });
+      return;
+    }
+    if (VALID_COUPONS.has(code)) {
+      setAppliedCoupon(code);
+      setCouponInput(code);
+      setCouponFeedback({
+        type: 'success',
+        text: `Coupon ${code} applied! Special price ₹10,000 unlocked.`,
+      });
+    } else {
+      setAppliedCoupon(null);
+      setCouponFeedback({
+        type: 'error',
+        text: `Invalid coupon "${code}". Please check and try again.`,
+      });
+    }
+  };
+
+  const removeCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponInput('');
+    setCouponFeedback(null);
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -170,9 +206,11 @@ const AdvanceClaude: React.FC = () => {
       phoneDigits: cleanPhone,
       product: 'advance_claude',
       route: '/advance_claude',
-      description: 'Advance Live Claude Masterclass (20 Days)',
-      couponCode: null,
-      amount: COURSE_PRICE,
+      description: appliedCoupon
+        ? `Advance Live Claude Masterclass (20 Days - ${appliedCoupon})`
+        : 'Advance Live Claude Masterclass (20 Days)',
+      couponCode: appliedCoupon,
+      amount: finalPrice,
       originalPrice: COURSE_PRICE,
       themeColor: '#D97757',
       onSuccess: ({ paymentId }) => {
@@ -304,7 +342,7 @@ const AdvanceClaude: React.FC = () => {
                 onClick={() => setModalOpen(true)}
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 hover:from-[#c76849] hover:to-amber-500 text-white font-bold text-base shadow-xl shadow-amber-950/50 transition-all"
               >
-                Join 20-Day Masterclass — ₹50,000
+                Join 20-Day Masterclass — ₹20,000
                 <ArrowRight className="w-5 h-5" />
               </button>
               <Link
@@ -332,7 +370,7 @@ const AdvanceClaude: React.FC = () => {
                   <span className="text-emerald-400 font-semibold">Live Seat Available</span>
                 </div>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-3xl font-extrabold text-white">₹50,000</span>
+                  <span className="text-3xl font-extrabold text-white">₹20,000</span>
                   <span className="text-xs text-stone-400">for 20-Day Live Intensive</span>
                 </div>
                 <ul className="space-y-1.5 pt-2 text-xs text-stone-300">
@@ -644,11 +682,60 @@ const AdvanceClaude: React.FC = () => {
                     Advance Live Claude Masterclass
                   </h3>
                   <p className="text-xs text-stone-400 mt-1">
-                    Program Fee: <strong className="text-white">₹50,000</strong>
+                    Program Fee:{' '}
+                    {appliedCoupon && (
+                      <span className="line-through text-stone-500 mr-1.5">₹20,000</span>
+                    )}
+                    <strong className="text-white">₹{finalPrice.toLocaleString('en-IN')}</strong>
+                    {appliedCoupon && (
+                      <span className="text-emerald-400 font-semibold ml-1.5">
+                        ({appliedCoupon} applied)
+                      </span>
+                    )}
                   </p>
                 </div>
 
                 <form onSubmit={handleEnrollSubmit} className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-medium text-stone-300 mb-1">
+                      Have a Coupon Code?
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        placeholder="Enter coupon code"
+                        className="flex-1 px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#D97757]"
+                      />
+                      {appliedCoupon ? (
+                        <button
+                          type="button"
+                          onClick={removeCoupon}
+                          className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => applyCouponCode(couponInput)}
+                          className="px-4 py-2 rounded-xl bg-[#D97757] hover:bg-[#c56647] text-white text-xs font-bold"
+                        >
+                          Apply
+                        </button>
+                      )}
+                    </div>
+                    {couponFeedback && (
+                      <p
+                        className={`text-xs mt-1 font-medium ${
+                          couponFeedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {couponFeedback.text}
+                      </p>
+                    )}
+                  </div>
                   <div>
                     <label className="block text-xs font-medium text-stone-300 mb-1">
                       Full Name
@@ -713,7 +800,9 @@ const AdvanceClaude: React.FC = () => {
                     disabled={submitting}
                     className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 hover:from-[#c56647] hover:to-amber-500 text-white font-bold text-sm transition-all disabled:opacity-60"
                   >
-                    {submitting ? 'Opening Checkout...' : 'Proceed to Pay ₹50,000'}
+                    {submitting
+                      ? 'Opening Checkout...'
+                      : `Proceed to Pay ₹${finalPrice.toLocaleString('en-IN')}`}
                   </button>
 
                   <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
