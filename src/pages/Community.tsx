@@ -262,7 +262,7 @@ const Community: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold uppercase tracking-wider">
                     <Sparkles className="w-3.5 h-3.5" />
-                    Card 01 • Live Cohort
+                    Live Cohort
                   </span>
                   <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                     20 Days
@@ -318,7 +318,7 @@ const Community: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold uppercase tracking-wider">
                     <Layers className="w-3.5 h-3.5" />
-                    Card 02 • Platform
+                    Platform Access
                   </span>
                   <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
                     10+ Courses
@@ -374,7 +374,7 @@ const Community: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-wider">
                     <InfinityIcon className="w-3.5 h-3.5" />
-                    Card 03 • Combined Upgrade
+                    Lifetime Upgrade
                   </span>
                   <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                     No Renewals
@@ -435,7 +435,7 @@ const Community: React.FC = () => {
             <div className="md:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold uppercase tracking-wider">
                 <Award className="w-3.5 h-3.5" />
-                Complete 3-Card Community Bundle
+                Complete 3-in-1 Community Bundle
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B1B3F]">
@@ -452,7 +452,7 @@ const Community: React.FC = () => {
                   <span className="font-bold text-[#0B1B3F]">₹30,000</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-700">
-                  <span>3. Lifetime Access (2nd Card Combined)</span>
+                  <span>3. Lifetime Access (10+ AI Bundle Platform)</span>
                   <span className="font-bold text-[#0B1B3F]">₹20,000</span>
                 </div>
                 <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between font-bold text-base">
