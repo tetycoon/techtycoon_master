@@ -318,7 +318,7 @@ const Community: React.FC = () => {
                   <span className="text-2xl font-extrabold text-white">₹30,000</span>
                 </div>
                 <a
-                  href="/ai-bundle/"
+                  href="https://course.techtycoon.in/ai-bundle/"
                   className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 font-semibold text-sm transition-colors"
                 >
                   View /ai-bundle Page
