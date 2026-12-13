@@ -299,7 +299,7 @@ const AdvanceClaude: React.FC = () => {
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-900 border border-[#D97757]/40 text-amber-300 text-xs font-semibold uppercase tracking-wider">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              20-Day Live Implementation Intensive
+              20 Days • Daily 1-Hour Online Live Session
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white">
@@ -310,7 +310,7 @@ const AdvanceClaude: React.FC = () => {
             </h1>
 
             <p className="text-base sm:text-lg text-stone-300 leading-relaxed max-w-2xl">
-              Master <strong className="text-white">Claude AI, Claude Code, Custom Skills, MCP Servers &amp; Autonomous Agents</strong> in 20 days of live, hands-on training with{' '}
+              Master <strong className="text-white">Claude AI, Claude Code, Custom Skills, MCP Servers &amp; Autonomous Agents</strong> in <strong className="text-white">20 days with a daily 1-hour online live session</strong> led by{' '}
               <strong className="text-amber-300">Antony Praveen</strong>. Go from zero to shipping production AI workflows.
             </p>
 
@@ -318,7 +318,7 @@ const AdvanceClaude: React.FC = () => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
               {[
                 { icon: <Calendar className="w-4 h-4 text-[#D97757]" />, label: 'Duration', val: '20 Days Live' },
-                { icon: <Clock className="w-4 h-4 text-amber-400" />, label: 'Format', val: 'Daily Hands-On' },
+                { icon: <Clock className="w-4 h-4 text-amber-400" />, label: 'Schedule', val: 'Daily 1 Hr Online' },
                 { icon: <Code2 className="w-4 h-4 text-emerald-400" />, label: 'Focus', val: 'Skills & MCP' },
                 { icon: <Award className="w-4 h-4 text-orange-300" />, label: 'Outcome', val: 'Live Capstone' },
               ].map((item) => (
@@ -371,12 +371,12 @@ const AdvanceClaude: React.FC = () => {
                 </div>
                 <div className="flex items-baseline gap-3">
                   <span className="text-3xl font-extrabold text-white">₹20,000</span>
-                  <span className="text-xs text-stone-400">for 20-Day Live Intensive</span>
+                  <span className="text-xs text-stone-400">20 Days • Daily 1-Hr Online Live</span>
                 </div>
                 <ul className="space-y-1.5 pt-2 text-xs text-stone-300">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    20 Live Interactive Sessions + HD Recordings
+                    20 Daily 1-Hour Online Live Sessions + Recordings
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />

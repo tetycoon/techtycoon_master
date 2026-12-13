@@ -273,7 +273,7 @@ const Community: React.FC = () => {
                   Advance Live Claude Masterclass
                 </h2>
                 <p className="text-xs font-bold text-sky-600 mt-1">
-                  20 Days Intensive Live Training
+                  20 Days • Daily 1-Hour Online Live Session
                 </p>
 
                 <p className="text-sm text-slate-600 mt-3 leading-relaxed">
@@ -283,7 +283,7 @@ const Community: React.FC = () => {
                 <ul className="space-y-2.5 mt-5 mb-6 text-xs sm:text-sm text-slate-700 flex-1">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                    20 Live Daily Interactive Sessions + Recordings
+                    20 Daily 1-Hour Online Live Sessions + Recordings
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
