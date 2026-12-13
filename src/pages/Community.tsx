@@ -24,7 +24,6 @@ import { startCommunityCheckout } from '../lib/communityCheckout';
 
 const COMBINED_ORIGINAL_PRICE = 100000; // ₹1,00,000 (1 Lakh)
 const VALID_COUPONS = new Set(['AIANTONY']);
-const RECOMMENDED_COUPON = 'AIANTONY';
 
 const formatINR = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 
@@ -67,7 +66,7 @@ const Community: React.FC = () => {
       setAppliedCoupon(null);
       setCouponFeedback({
         type: 'error',
-        text: `Invalid coupon "${code}". Try ${RECOMMENDED_COUPON} for 50% OFF.`,
+        text: `Invalid coupon "${code}". Please check and try again.`,
       });
     }
   };
@@ -144,15 +143,7 @@ const Community: React.FC = () => {
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <span className="inline-flex items-center gap-1.5">
             <Tag className="w-4 h-4" />
-            LIMITED COMMUNITY OFFER: Apply code{' '}
-            <button
-              type="button"
-              onClick={() => applyCouponCode(RECOMMENDED_COUPON)}
-              className="px-2 py-0.5 rounded bg-black/30 border border-white/30 font-mono text-xs hover:bg-black/50 transition-colors"
-            >
-              {RECOMMENDED_COUPON}
-            </button>{' '}
-            for <strong>50% OFF</strong> (₹1,00,000 → ₹50,000)
+            LIMITED COMMUNITY OFFER: Have a coupon code? Unlock <strong>50% OFF</strong> (₹1,00,000 → ₹50,000)
           </span>
         </div>
       </div>
@@ -417,15 +408,7 @@ const Community: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label htmlFor="community-coupon" className="text-xs font-semibold text-slate-300">
-                    Have a Coupon Code? (Use{' '}
-                    <button
-                      type="button"
-                      onClick={() => applyCouponCode(RECOMMENDED_COUPON)}
-                      className="text-sky-400 underline hover:text-sky-300 font-mono"
-                    >
-                      {RECOMMENDED_COUPON}
-                    </button>{' '}
-                    for 50% OFF)
+                    Have a Coupon Code?
                   </label>
                 </div>
 
@@ -435,7 +418,7 @@ const Community: React.FC = () => {
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    placeholder="Enter coupon code (e.g. AIANTONY)"
+                    placeholder="Enter your coupon code"
                     className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-sky-500"
                   />
                   {appliedCoupon ? (
@@ -489,7 +472,7 @@ const Community: React.FC = () => {
                 <p className="text-xs text-emerald-400 font-semibold mt-1.5">
                   {appliedCoupon
                     ? 'You save ₹50,000 with 50% OFF coupon!'
-                    : 'Apply AIANTONY above to get it for ₹50,000'}
+                    : 'Enter your coupon code to unlock 50% OFF'}
                 </p>
               </div>
 
@@ -501,16 +484,6 @@ const Community: React.FC = () => {
                 Unlock Community Bundle
                 <ArrowRight className="w-4 h-4" />
               </button>
-
-              {!appliedCoupon && (
-                <button
-                  type="button"
-                  onClick={() => applyCouponCode(RECOMMENDED_COUPON)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors"
-                >
-                  Apply 50% OFF Coupon ({RECOMMENDED_COUPON})
-                </button>
-              )}
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -605,13 +578,7 @@ const Community: React.FC = () => {
                         (50% OFF via {appliedCoupon})
                       </span>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => applyCouponCode(RECOMMENDED_COUPON)}
-                        className="text-sky-400 underline ml-1"
-                      >
-                        Apply {RECOMMENDED_COUPON} for 50% OFF
-                      </button>
+                      <span className="text-slate-400">(Apply coupon on page for 50% OFF)</span>
                     )}
                   </p>
                 </div>
