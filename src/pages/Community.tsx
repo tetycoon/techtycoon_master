@@ -16,6 +16,9 @@ import {
   Zap,
   Award,
   Users,
+  ChevronDown,
+  Mail,
+  Rocket,
 } from 'lucide-react';
 import logo from '../assets/tech_tycoon_logo.png';
 import antonyImage from '../assets/trainer-photo.png';
@@ -27,7 +30,23 @@ const VALID_COUPONS = new Set(['AIANTONY']);
 
 const formatINR = (amount: number) => `₹${amount.toLocaleString('en-IN')}`;
 
+const COMMUNITY_FAQS = [
+  {
+    q: 'What is included in the 3-in-1 Community Bundle?',
+    a: 'You get full access to the 20-Day Advance Live Claude Masterclass (/advance_claude), 10+ AI Bundle Platform Access (/ai-bundle/), and the Lifetime Access upgrade for the 10+ AI Bundle Platform.',
+  },
+  {
+    q: 'Is this a one-time payment or a recurring subscription?',
+    a: 'It is a one-time payment with no recurring renewal fees for your Lifetime Access to the 10+ AI Bundle Platform.',
+  },
+  {
+    q: 'How do I receive access after payment?',
+    a: 'Immediately after Razorpay payment confirmation, you receive an automated confirmation email with your Non-GST PDF invoice and onboarding instructions.',
+  },
+];
+
 const Community: React.FC = () => {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
   const [couponFeedback, setCouponFeedback] = useState<{
@@ -418,6 +437,12 @@ const Community: React.FC = () => {
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        applyCouponCode(couponInput);
+                      }
+                    }}
                     placeholder="Enter your coupon code"
                     className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-sky-500"
                   />
@@ -516,8 +541,91 @@ const Community: React.FC = () => {
         </div>
       </section>
 
+      {/* What Happens After Enrollment */}
+      <section className="py-12 px-4 sm:px-6 border-t border-slate-800/80 bg-slate-950/40">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-white text-center mb-8">
+            How Onboarding Works
+          </h2>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {[
+              {
+                icon: <Mail className="w-5 h-5 text-sky-400" />,
+                step: 'Step 01',
+                title: 'Instant Confirmation & Invoice',
+                desc: 'Receive your payment confirmation and official PDF invoice immediately in your inbox.',
+              },
+              {
+                icon: <Layers className="w-5 h-5 text-emerald-400" />,
+                step: 'Step 02',
+                title: '10+ AI Platform Lifetime Access',
+                desc: 'Unlock all 10+ AI courses and future platform updates in one unified dashboard.',
+              },
+              {
+                icon: <Rocket className="w-5 h-5 text-amber-400" />,
+                step: 'Step 03',
+                title: 'Join 20-Day Live Claude Cohort',
+                desc: 'Get your live session schedule, community group invite, and starter templates.',
+              },
+            ].map((item) => (
+              <div
+                key={item.step}
+                className="p-5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                    {item.step}
+                  </span>
+                  {item.icon}
+                </div>
+                <h3 className="text-base font-bold text-white">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-12 px-4 sm:px-6 border-t border-slate-800/80">
+        <div className="max-w-3xl mx-auto">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-white text-center mb-6">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-3">
+            {COMMUNITY_FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-xl bg-slate-900/70 border border-slate-800 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm sm:text-base text-white"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-5 h-5 text-slate-400 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-sm text-slate-300 leading-relaxed border-t border-slate-800/60 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="py-10 px-4 text-center border-t border-slate-800/80 text-xs text-slate-500">
+      <footer className="pt-10 pb-24 sm:pb-10 px-4 text-center border-t border-slate-800/80 text-xs text-slate-500">
         <div className="max-w-4xl mx-auto space-y-2">
           <div className="flex items-center justify-center gap-4 text-slate-400">
             <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
@@ -578,12 +686,58 @@ const Community: React.FC = () => {
                         (50% OFF via {appliedCoupon})
                       </span>
                     ) : (
-                      <span className="text-slate-400">(Apply coupon on page for 50% OFF)</span>
+                      <span className="text-slate-400">(Have a coupon? Enter below)</span>
                     )}
                   </p>
                 </div>
 
                 <form onSubmit={handleCheckoutSubmit} className="space-y-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-300 mb-1">
+                      Coupon Code (Optional)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            applyCouponCode(couponInput);
+                          }
+                        }}
+                        placeholder="Enter coupon code"
+                        className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-sky-500"
+                      />
+                      {appliedCoupon ? (
+                        <button
+                          type="button"
+                          onClick={removeCoupon}
+                          className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => applyCouponCode(couponInput)}
+                          className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold"
+                        >
+                          Apply
+                        </button>
+                      )}
+                    </div>
+                    {couponFeedback && (
+                      <p
+                        className={`text-[11px] mt-1 font-medium ${
+                          couponFeedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
+                        }`}
+                      >
+                        {couponFeedback.text}
+                      </p>
+                    )}
+                  </div>
                   <div>
                     <label className="block text-xs font-medium text-slate-300 mb-1">
                       Full Name
@@ -661,6 +815,25 @@ const Community: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Mobile Sticky CTA Bar */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#060913]/95 backdrop-blur-lg border-t border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[11px] text-slate-400 leading-none">
+            {appliedCoupon ? '50% OFF Applied' : '3-in-1 Bundle'}
+          </div>
+          <div className="text-lg font-extrabold text-white leading-tight">
+            {formatINR(finalPrice)}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-bold text-sm inline-flex items-center gap-1.5 shadow-lg"
+        >
+          Enroll Now
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };

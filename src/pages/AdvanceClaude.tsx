@@ -627,7 +627,7 @@ const AdvanceClaude: React.FC = () => {
       </section>
 
       {/* Footer */}
-      <footer className="py-10 px-4 text-center border-t border-stone-800/80 text-xs text-stone-500">
+      <footer className="pt-10 pb-24 sm:pb-10 px-4 text-center border-t border-stone-800/80 text-xs text-stone-500">
         <div className="max-w-4xl mx-auto space-y-2">
           <div className="flex items-center justify-center gap-4 text-stone-400">
             <Link to="/privacy-policy" className="hover:text-white">Privacy Policy</Link>
@@ -705,6 +705,12 @@ const AdvanceClaude: React.FC = () => {
                         type="text"
                         value={couponInput}
                         onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            applyCouponCode(couponInput);
+                          }
+                        }}
                         placeholder="Enter coupon code"
                         className="flex-1 px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#D97757]"
                       />
@@ -815,6 +821,25 @@ const AdvanceClaude: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Mobile Sticky CTA Bar */}
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0A09]/95 backdrop-blur-lg border-t border-stone-800 px-4 py-3 flex items-center justify-between gap-3">
+        <div>
+          <div className="text-[11px] text-stone-400 leading-none">
+            {appliedCoupon ? 'Coupon Applied' : '20-Day Live Cohort'}
+          </div>
+          <div className="text-lg font-extrabold text-white leading-tight">
+            ₹{finalPrice.toLocaleString('en-IN')}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setModalOpen(true)}
+          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 text-white font-bold text-sm inline-flex items-center gap-1.5 shadow-lg"
+        >
+          Reserve Seat
+          <ArrowRight className="w-4 h-4" />
+        </button>
+      </div>
     </div>
   );
 };
