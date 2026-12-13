@@ -25,6 +25,7 @@ import {
   Search
 } from 'lucide-react';
 import { countryCodes, CountryCode } from '../lib/countryCodes';
+import { getAiFilmmakingSessionInfo } from '../config/aiFilmmakingBatches';
 import logo from '../assets/tech_tycoon_logo.png';
 import antonyImage from '../assets/trainer-photo.png';
 import aiLogoSample from '../assets/ai_logo_sample.jpg';
@@ -50,7 +51,7 @@ export const AI_FILMMAKING_APPS_SCRIPT_URL =
 const RAZORPAY_KEY_ID_IN = 'rzp_live_T2CbVONQc6qrqj';
 const RAZORPAY_KEY_ID_INTL = 'rzp_live_gfoS1OjC8tvWjP';
 
-const WHATSAPP_COMMUNITY_LINK = 'https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM';
+// WhatsApp Community link is dynamically resolved per batch via getAiFilmmakingSessionInfo()
 const WHATSAPP_BOT_NUMBER = '917010340494';
 const SUPPORT_PHONE_DISPLAY = '+91 63792 09689';
 
@@ -61,16 +62,10 @@ const AUTHORIZED_TEST_EMAILS = [
 ];
 
 // ============================================================================
-// HELPER: SESSION DISPLAY INFO (FLEXIBLE / UPCOMING BATCH)
+// HELPER: SESSION DISPLAY INFO (AUTO-UPDATED WEEKLY • SUN 9:00 AM IST CUTOFF)
 // ============================================================================
 function getSessionDisplayInfo() {
-  return {
-    targetDate: new Date(),
-    formattedDate: 'Announced in WhatsApp Community',
-    shortDate: 'Upcoming Live Batch',
-    timeRange: 'Updating Shortly',
-    batchName: 'Upcoming Live Batch'
-  };
+  return getAiFilmmakingSessionInfo();
 }
 
 // ============================================================================
@@ -548,6 +543,25 @@ const AiFilmmakingPage: React.FC = () => {
       });
     }
 
+    // Google Ads Campaign Tag (AW-18467196111) for AI Filmmaking Landing Page
+    if (!document.querySelector('script[src*="AW-18467196111"]')) {
+      const gtmScript = document.createElement('script');
+      gtmScript.async = true;
+      gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=AW-18467196111';
+      document.head.appendChild(gtmScript);
+    }
+    (window as any).dataLayer = (window as any).dataLayer || [];
+    function gtagFn(...args: any[]) {
+      (window as any).dataLayer.push(args);
+    }
+    if (typeof (window as any).gtag !== 'function') {
+      (window as any).gtag = gtagFn;
+    }
+    try {
+      (window as any).gtag('js', new Date());
+      (window as any).gtag('config', 'AW-18467196111');
+    } catch (_) {}
+
     document.documentElement.classList.add('cfx', 'cfx-light');
 
     if (!document.querySelector('link[href*="/ai_filmmaking/fx/cinematic.css"]')) {
@@ -631,8 +645,8 @@ const AiFilmmakingPage: React.FC = () => {
       const activeKeyId = isInternational ? RAZORPAY_KEY_ID_INTL : RAZORPAY_KEY_ID_IN;
       const fullPhone = `${formData.countryCode}${cleanDigits}`;
       const modeLabel = includePdfMaterial
-        ? 'Live Masterclass + Session PDF & Material'
-        : 'Live Masterclass';
+        ? 'Live +PDF Resources'
+        : 'Live AI Film making Session';
       const attribution = getTrackingAttribution();
       const clientLeadId =
         'lead_' + Date.now().toString(36) + '_' + Math.random().toString(36).substring(2, 9);
@@ -674,10 +688,10 @@ const AiFilmmakingPage: React.FC = () => {
               course: includePdfMaterial
                 ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Session PDF & Material'
                 : '3-Hours AI Filmmaking & Video Generation Live Webinar',
-              batch: 'Upcoming Live Batch',
-              preferredSlot: 'Upcoming Live Batch',
-              sessionDate: 'To be announced shortly',
-              sessionTime: 'To be announced shortly',
+              batch: sessionInfo.batchName,
+              preferredSlot: `${sessionInfo.shortDate}, Morning ${sessionInfo.timeRange}`,
+              sessionDate: sessionInfo.formattedDate,
+              sessionTime: sessionInfo.timeRange,
               language: modeLabel,
               modeOfSession: modeLabel,
               pageUrl: window.location.href
@@ -819,8 +833,8 @@ const AiFilmmakingPage: React.FC = () => {
                   countryCode: formData.countryCode,
                   language: modeLabel,
                   modeOfSession: modeLabel,
-                  sessionDate: 'To be announced shortly',
-                  sessionTime: 'To be announced shortly'
+                  sessionDate: sessionInfo.formattedDate,
+                  sessionTime: sessionInfo.timeRange
                 })
               });
               const verifyJson = await verifyRes.json();
@@ -860,6 +874,25 @@ const AiFilmmakingPage: React.FC = () => {
                 );
               } catch (_) {}
             }
+
+            if (typeof (window as any).gtag === 'function') {
+              try {
+                (window as any).gtag('event', 'purchase', {
+                  transaction_id: payId,
+                  value: totalAmount,
+                  currency: 'INR',
+                  items: [
+                    {
+                      item_name: includePdfMaterial
+                        ? '3-Hours AI Filmmaking & Video Generation Live Webinar + Resource ToolKit'
+                        : '3-Hours AI Filmmaking & Video Generation Live Webinar',
+                      price: totalAmount,
+                      quantity: 1
+                    }
+                  ]
+                });
+              } catch (_) {}
+            }
           }
 
           setVerifiedPayment({
@@ -871,8 +904,8 @@ const AiFilmmakingPage: React.FC = () => {
             customerName: cleanName,
             customerEmail: cleanEmail,
             customerPhone: fullPhone,
-            sessionDate: 'Updating shortly in WhatsApp Community',
-            sessionTime: 'Updating shortly in WhatsApp Community'
+            sessionDate: sessionInfo.formattedDate,
+            sessionTime: sessionInfo.timeRange
           });
           setIsProcessingPayment(false);
           setIsCheckoutModalOpen(false);
@@ -981,7 +1014,7 @@ const AiFilmmakingPage: React.FC = () => {
     },
     {
       q: 'When is the live session conducted?',
-      a: 'The live webinar takes place in upcoming interactive batches. Once you complete registration, please join our official WhatsApp Community where your exact session date, timing, and direct classroom link will be updated shortly.'
+      a: `The 3-hour live webinar is scheduled for ${sessionInfo.formattedDate}, from ${sessionInfo.timeRange} (Morning). Once you complete registration, please join our official WhatsApp Community where your direct classroom link and session reminders will be shared.`
     },
     {
       q: 'What is included in the optional ₹400 Session PDF & Material add-on?',
@@ -993,7 +1026,7 @@ const AiFilmmakingPage: React.FC = () => {
     },
     {
       q: 'How will I receive the live webinar joining link?',
-      a: 'Immediately after registration, you will receive your confirmation and an invitation to join our official WhatsApp Community. We will announce and update your session date, timing, and classroom link directly in the group and via email.'
+      a: `Immediately after registration, you will receive your confirmation and an invitation to join our official WhatsApp Community. Your live classroom link and reminders for the ${sessionInfo.formattedDate} (${sessionInfo.timeRange}) session will be shared directly in the group and via email.`
     }
   ];
 
@@ -1043,10 +1076,10 @@ const AiFilmmakingPage: React.FC = () => {
                 Join the Official WhatsApp Community
               </h3>
               <p className="text-xs sm:text-sm text-slate-700 mb-3.5 leading-relaxed font-medium">
-                Please join our exclusive community below. <strong>We will update your session date and timing shortly</strong> inside the WhatsApp group, along with your live classroom link and {verifiedPayment.hasPdfMaterial ? 'your complete Resource ToolKit' : 'session materials'}.
+                Please join our exclusive community below for your live classroom link, reminders for <strong>{sessionInfo.formattedDate} (Morning {sessionInfo.timeRange})</strong>, and {verifiedPayment.hasPdfMaterial ? 'your complete Resource ToolKit' : 'session materials'}.
               </p>
               <a
-                href={WHATSAPP_COMMUNITY_LINK}
+                href={sessionInfo.whatsappCommunityLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md shadow-emerald-600/25 transition-all cursor-pointer"
@@ -1056,14 +1089,14 @@ const AiFilmmakingPage: React.FC = () => {
               </a>
             </div>
 
-            {/* Session Date & Timing Status Notice */}
+            {/* Confirmed Session Date & Timing */}
             <div className="rounded-xl bg-amber-50/90 border border-amber-300 p-3 my-3 text-center">
               <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-amber-900 mb-0.5">
                 <Clock className="w-4 h-4 text-amber-600 shrink-0" />
-                <span>Session Date &amp; Timing</span>
+                <span>Confirmed Session Schedule</span>
               </div>
-              <p className="text-xs text-amber-800 font-semibold leading-normal">
-                We will update your session date and timing shortly inside the WhatsApp community and via Email.
+              <p className="text-xs text-amber-900 font-bold leading-normal">
+                📅 {verifiedPayment.sessionDate} • ⏰ Morning {verifiedPayment.sessionTime}
               </p>
             </div>
 
@@ -1143,13 +1176,13 @@ const AiFilmmakingPage: React.FC = () => {
           <div className="hidden lg:flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-950/80 border border-blue-500/30 text-xs">
             <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
             <span className="font-bold text-blue-200">Live Virtual Masterclass:</span>
-            <span className="text-white font-semibold">Upcoming Interactive Batch (3 Hours)</span>
+            <span className="text-white font-semibold">{sessionInfo.batchName}</span>
           </div>
 
           {/* Right CTA */}
           <div className="flex items-center gap-2 shrink-0">
             <span className="hidden sm:inline-block px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold text-[11px]">
-              Upcoming Live Batch
+              {sessionInfo.compactDate} • 10:00 AM IST
             </span>
             <button
               onClick={() => openCheckout()}
@@ -1205,6 +1238,19 @@ const AiFilmmakingPage: React.FC = () => {
               <strong className="text-blue-300">Talking AI Avatars</strong>, and breathtaking{' '}
               <strong className="text-amber-300">Cinematic AI Videos</strong> — live in an interactive 3-hour masterclass without expensive cameras or complex 3D software.
             </p>
+
+            {/* Confirmed Session Schedule Pill */}
+            <div className="mb-6 inline-flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/80 border border-cyan-400/40 text-xs sm:text-sm font-bold text-white shadow-[0_0_24px_rgba(6,182,212,0.2)]">
+              <span className="inline-flex items-center gap-1.5 text-cyan-300">
+                <Calendar className="w-4 h-4 shrink-0" />
+                <span>{sessionInfo.formattedDate}</span>
+              </span>
+              <span className="text-slate-500">•</span>
+              <span className="inline-flex items-center gap-1.5 text-amber-300">
+                <Clock className="w-4 h-4 shrink-0" />
+                <span>Morning {sessionInfo.timeRange}</span>
+              </span>
+            </div>
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 justify-center lg:justify-start">
@@ -1594,8 +1640,8 @@ const AiFilmmakingPage: React.FC = () => {
                   <h3 className="text-xl sm:text-2xl font-black text-white mt-3">
                     3-Hours AI Filmmaking Live Webinar
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Upcoming Live Batch • 3 Hours Interactive
+                  <p className="text-xs text-cyan-300 font-semibold mt-1">
+                    {sessionInfo.formattedDate} • Morning {sessionInfo.timeRange}
                   </p>
 
                   <div className="my-5 sm:my-6 flex items-baseline gap-3">
@@ -1806,7 +1852,7 @@ const AiFilmmakingPage: React.FC = () => {
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[10px] sm:text-[11px] uppercase tracking-wider text-cyan-400 font-bold truncate">
-              Upcoming Live Batch • 3 Hours Intensive
+              {sessionInfo.batchName}
             </p>
             <p className="text-xs sm:text-base font-black text-white truncate">
               3-Hr AI Filmmaking:{' '}
@@ -1901,7 +1947,7 @@ const AiFilmmakingPage: React.FC = () => {
                 3-Hours AI Filmmaking Live Webinar • Just ₹99 (Incl. 18% GST)
               </p>
               <div className="mt-1.5 inline-flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-blue-700 px-3 py-1 rounded-full text-[11px] font-bold tracking-wide">
-                <span>📅 Upcoming Live Batch • Session Date &amp; Timing Shared on WhatsApp</span>
+                <span>📅 {sessionInfo.formattedDate} • ⏰ Morning {sessionInfo.timeRange}</span>
               </div>
             </div>
 

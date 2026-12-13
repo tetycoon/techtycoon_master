@@ -38,6 +38,14 @@
       "dest": "/claude_resources/$1"
     },
     {
+      "src": "/ai-bundle/?$",
+      "dest": "/ai-bundle/index.html"
+    },
+    {
+      "src": "/ai-bundle/(.*)",
+      "dest": "/ai-bundle/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }

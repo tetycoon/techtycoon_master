@@ -94,22 +94,25 @@ function getClaudeSpreadsheet() {
 }
 
 function getRazorpayKeyId(isIntl) {
-  const env = getAppEnvironment();
   const secretKeyName = isIntl ? "RAZORPAY_KEY_ID_INTL" : "RAZORPAY_KEY_ID";
   const configuredKey = getOptionalScriptSecret(secretKeyName);
-  if (env === "staging") {
-    if (configuredKey && configuredKey.startsWith("rzp_live_")) {
-      throw new Error("LIVE_CREDENTIALS_IN_STAGING: Live Razorpay credentials cannot be used in staging environment.");
-    }
-    return configuredKey || (isIntl ? "rzp_test_intl_staging_dummy" : "rzp_test_staging_dummy");
+  if (configuredKey) return configuredKey;
+  if (isIntl) {
+    const mainKey = getOptionalScriptSecret("RAZORPAY_KEY_ID");
+    if (mainKey) return mainKey;
   }
-  if (env === "production") {
-    if (configuredKey && configuredKey.startsWith("rzp_test_")) {
-      throw new Error("TEST_CREDENTIALS_IN_PRODUCTION: Test Razorpay credentials cannot be used in production environment.");
-    }
-    return configuredKey || (isIntl ? "rzp_live_gfoS1OjC8tvWjP" : "rzp_live_T2CbVONQc6qrqj");
+  throw new Error("MISSING_SCRIPT_PROPERTY: " + secretKeyName + " is not configured in Script Properties.");
+}
+
+function getRazorpayKeySecret(isIntl) {
+  const secretKeyName = isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET";
+  const configuredSecret = getOptionalScriptSecret(secretKeyName);
+  if (configuredSecret) return configuredSecret;
+  if (isIntl) {
+    const mainSecret = getOptionalScriptSecret("RAZORPAY_KEY_SECRET");
+    if (mainSecret) return mainSecret;
   }
-  return configuredKey || (isIntl ? "rzp_test_intl_local" : "rzp_test_local");
+  throw new Error("MISSING_SCRIPT_PROPERTY: " + secretKeyName + " is not configured in Script Properties.");
 }
 
 function getRazorpayKeyIdIntl() {
@@ -240,13 +243,42 @@ function validatePaymentEnvironment(paymentEntity) {
 const RAZORPAY_KEY_ID = null;
 const RAZORPAY_KEY_ID_INTL = null;
 
+// Weekly Saturday schedule for Claude Masterclass Online WhatsApp Communities.
+// Automatically switches to the next Saturday's batch every Saturday at 5:00 PM IST.
+const CLAUDE_ONLINE_BATCH_SCHEDULE = [
+  { satIso: "2026-12-19", batch: "Claude Batch-4", link: "https://chat.whatsapp.com/LEKhjOr8FHyLQ1NnGw6PSw" },
+  { satIso: "2026-12-26", batch: "Claude Batch-5", link: "https://chat.whatsapp.com/HbPA8hjbhDHKd02NbVVMiZ" },
+  { satIso: "2027-01-02", batch: "Claude Batch-6", link: "https://chat.whatsapp.com/KQ8SzBxs9O0I5c542IVnwo" },
+  { satIso: "2027-01-09", batch: "Claude Batch-7", link: "https://chat.whatsapp.com/BiMxHpV5SKu36EPwybXjx1" },
+  { satIso: "2027-01-16", batch: "Claude Batch-8", link: "https://chat.whatsapp.com/J1JDzZa9yuK68Wh0PcL1vl" },
+  { satIso: "2027-01-23", batch: "Claude Batch-9", link: "https://chat.whatsapp.com/DhT6g78uPomF42Pd1gZNtj" },
+  { satIso: "2027-01-30", batch: "Claude Batch-10", link: "https://chat.whatsapp.com/LZvmhCy4pEc1YuT8fTg3OB" },
+  { satIso: "2027-02-06", batch: "Claude Batch-11", link: "https://chat.whatsapp.com/FzjSCfQFn5R8IGNzZJVMbd" },
+  { satIso: "2027-02-13", batch: "Claude Batch-12", link: "https://chat.whatsapp.com/DXshZGw72e8GoBBhsq5ozD" },
+  { satIso: "2027-02-20", batch: "Claude Batch-13", link: "https://chat.whatsapp.com/Il485r2dVpS6faRgNurKQi" },
+  { satIso: "2027-02-27", batch: "Claude Batch-14", link: "https://chat.whatsapp.com/LUnkJPFodfaJAyIl4Cvgb5" },
+  { satIso: "2027-03-06", batch: "Claude Batch-15", link: "https://chat.whatsapp.com/GbMzeuqBddd1lGyeX2iA7T" }
+];
+
+function getActiveClaudeOnlineCommunity(nowDate) {
+  const weekend = getUpcomingMasterclassWeekend(nowDate);
+  for (let i = 0; i < CLAUDE_ONLINE_BATCH_SCHEDULE.length; i++) {
+    if (CLAUDE_ONLINE_BATCH_SCHEDULE[i].satIso === weekend.satIso) {
+      return CLAUDE_ONLINE_BATCH_SCHEDULE[i];
+    }
+  }
+  return CLAUDE_ONLINE_BATCH_SCHEDULE[CLAUDE_ONLINE_BATCH_SCHEDULE.length - 1];
+}
+
 const WHATSAPP_CONFIG = {
   get ACCESS_TOKEN() { return getScriptSecret("WHATSAPP_ACCESS_TOKEN"); },
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
-  PHONE_NUMBER: "917010340494", 
-  WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU",
+  PHONE_NUMBER: "917010340494",
+  get WA_GROUP_LINK_CLAUDE_ONLINE() { return getActiveClaudeOnlineCommunity().link; },
+  get WA_BATCH_NAME_CLAUDE_ONLINE() { return getActiveClaudeOnlineCommunity().batch; },
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb",
-  POSTER_URL: "https://course.techtycoon.in/claude_masterclass/images/poster_v2.jpg"};
+  POSTER_URL: "https://course.techtycoon.in/claude_masterclass/images/poster_v2.jpg"
+};
 
 const TRIGGER_MESSAGE_ONLINE = "Hello Tech Tycoon Team I successfully complete the registration of claude masterclass online session";
 const TRIGGER_MESSAGE_OFFLINE = "Hello Tech Tycoon Team I successfully complete the registration claude masterclass offline session";
@@ -296,47 +328,64 @@ function isClaudeRegistration(data) {
 }
 
 function getUpcomingMasterclassWeekend(nowDate) {
-  const now = nowDate ? new Date(nowDate.getTime()) : new Date();
-  // Baseline minimum Saturday: November 14, 2026 @ 5:30 PM (17:30)
-  const minSat = new Date(2026, 10, 14, 17, 30, 0); // Month 10 = November
+  const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+  const baseMs = nowDate ? nowDate.getTime() : Date.now();
+  const istNow = new Date(baseMs + IST_OFFSET_MS);
 
-  const day = now.getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+  // Baseline minimum Saturday: December 19, 2026 @ 5:30 PM IST (represented in shifted UTC)
+  const minSatIst = new Date(Date.UTC(2026, 11, 19, 17, 30, 0));
+
+  const day = istNow.getUTCDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
   let daysUntilSat = (6 - day + 7) % 7;
 
-  if (day === 6 && now.getHours() >= 18) { // Saturday 6:00 PM (18:00) IST cutoff
+  // Saturday 5:00 PM (17:00) IST cutoff: automatically roll over to next Saturday & Sunday
+  if (day === 6 && istNow.getUTCHours() >= 17) {
     daysUntilSat = 7;
   } else if (day === 0) {
     daysUntilSat = 6;
   }
 
-  let nextSat = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilSat, 17, 30, 0);
-  if (nextSat.getTime() < minSat.getTime()) {
-    nextSat = minSat;
+  let nextSatIst = new Date(Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + daysUntilSat, 17, 30, 0));
+  if (nextSatIst.getTime() < minSatIst.getTime()) {
+    nextSatIst = minSatIst;
   }
 
-  const nextSun = new Date(nextSat.getFullYear(), nextSat.getMonth(), nextSat.getDate() + 1, 17, 30, 0);
+  const nextSunIst = new Date(nextSatIst.getTime() + 24 * 60 * 60 * 1000);
 
   const fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const satM = fullMonths[nextSat.getMonth()];
-  const sunM = fullMonths[nextSun.getMonth()];
-  const satMShort = shortMonths[nextSat.getMonth()];
-  const sunMShort = shortMonths[nextSun.getMonth()];
+  const satY = nextSatIst.getUTCFullYear();
+  const satMIdx = nextSatIst.getUTCMonth();
+  const satDay = nextSatIst.getUTCDate();
+  const sunMIdx = nextSunIst.getUTCMonth();
+  const sunDay = nextSunIst.getUTCDate();
 
-  const satDay = nextSat.getDate();
-  const sunDay = nextSun.getDate();
-  const year = nextSat.getFullYear();
+  const pad2 = function(n) { return n < 10 ? ("0" + n) : String(n); };
+  const satIso = satY + "-" + pad2(satMIdx + 1) + "-" + pad2(satDay);
 
-  const isSameMonth = satM === sunM;
-  const shortRange = isSameMonth ? (satM + " " + satDay + " & " + sunDay) : (satMShort + " " + satDay + " & " + sunMShort + " " + sunDay);
-  const dateRange = isSameMonth ? (satM + " " + satDay + " & " + sunDay + ", " + year) : (satM + " " + satDay + " & " + sunM + " " + sunDay + ", " + year);
+  const satM = fullMonths[satMIdx];
+  const sunM = fullMonths[sunMIdx];
+  const satMShort = shortMonths[satMIdx];
+  const sunMShort = shortMonths[sunMIdx];
+
+  const getOrd = function(n) {
+    const s = ["th", "st", "nd", "rd"];
+    const v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  };
+  const satOrd = getOrd(satDay);
+  const sunOrd = getOrd(sunDay);
+  const isSameMonth = satMIdx === sunMIdx;
+  const shortRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd) : (satMShort + " " + satOrd + " & " + sunMShort + " " + sunOrd);
+  const dateRange = isSameMonth ? (satM + " " + satOrd + " & " + sunOrd + ", " + satY) : (satM + " " + satOrd + " & " + sunM + " " + sunOrd + ", " + satY);
   const fullDisplay = dateRange + " (Saturday & Sunday)";
 
   return {
-    targetTimestamp: nextSat.getTime(),
-    satDateText: "Saturday, " + satM + " " + satDay,
-    sunDateText: "Sunday, " + sunM + " " + sunDay,
+    targetTimestamp: nextSatIst.getTime() - IST_OFFSET_MS,
+    satIso: satIso,
+    satDateText: "Saturday, " + satM + " " + satOrd,
+    sunDateText: "Sunday, " + sunM + " " + sunOrd,
     shortRange: shortRange,
     dateRange: dateRange,
     fullDisplay: fullDisplay
@@ -1328,8 +1377,7 @@ function verifyRazorpayPaymentSignature(orderId, paymentId, signature, isIntl) {
   if (!/^[0-9a-f]{64}$/.test(cleanSignature)) return false;
 
   const payload = cleanOrderId + "|" + cleanPaymentId;
-  const primaryKey = isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET";
-  const secret = getScriptSecret(primaryKey);
+  const secret = getRazorpayKeySecret(isIntl);
   const expectedSig = computeHmacSha256Hex(payload, secret);
   if (constantTimeEquals(expectedSig, cleanSignature)) return true;
 
@@ -1357,8 +1405,8 @@ function verifyPaymentWithRazorpayServer(orderId, paymentId, expectedAmountInr, 
     throw new Error("INVALID_EXPECTED_AMOUNT: Expected course amount is invalid.");
   }
 
-  const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-  const keySecret = getScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+  const keyId = getRazorpayKeyId(isIntl);
+  const keySecret = getRazorpayKeySecret(isIntl);
   const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
   const url = "https://api.razorpay.com/v1/payments/" + encodeURIComponent(cleanPaymentId);
   const res = UrlFetchApp.fetch(url, {
@@ -1533,8 +1581,8 @@ function getRazorpayAccountTag(data) {
 
 function createRazorpayOrder(data) {
   const isIntl = Boolean(data.isInternational || (data.countryCode && data.countryCode !== '+91'));
-  const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-  const keySecret = getScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+  const keyId = getRazorpayKeyId(isIntl);
+  const keySecret = getRazorpayKeySecret(isIntl);
 
   const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
   const amount = parseInt(data.amount) || 499;
@@ -1571,6 +1619,41 @@ function getModeOfSessionDisplay(mode, amount) {
   return isOffline ? "Offline Session (In-Person Chennai)" : "Online Session (Live Online)";
 }
 
+
+/**
+ * Claude MasterClass Sheet Name Formatter
+ * Formats name strictly as: (Name)+(Claude)+(price)+(short date)
+ * e.g. (Janakiraman R)+(Claude)+(499)+(28 Nov)
+ */
+function extractBaseName(str) {
+  if (!str) return "Learner";
+  var cleaned = String(str).replace(/^'/, "").trim();
+  // Pattern 1: (Name)+(Claude)+(price)+(date)
+  var m1 = cleaned.match(/^\((.*?)\)\+\(Claude\)\+/i);
+  if (m1 && m1[1]) return m1[1].trim();
+  // Pattern 2: (Name) + (Claude) + ...
+  var m2 = cleaned.match(/^\((.*?)\)\s*\+\s*\(Claude\)/i);
+  if (m2 && m2[1]) return m2[1].trim();
+  // Pattern 3: Name + Claude + ...
+  var m3 = cleaned.match(/^(.*?)\s*[\+\-]\s*Claude/i);
+  if (m3 && m3[1]) return m3[1].trim();
+  return cleaned;
+}
+
+function formatClaudeSheetName(rawName, amount, dateObj) {
+  var baseName = extractBaseName(rawName);
+  var price = parseInt(amount) || 499;
+  var dt = new Date();
+  if (dateObj) {
+    try {
+      var parsed = dateObj instanceof Date ? dateObj : new Date(dateObj);
+      if (!isNaN(parsed.getTime())) dt = parsed;
+    } catch (e) {}
+  }
+  var shortDate = Utilities.formatDate(dt, "Asia/Kolkata", "dd MMM");
+  return "(" + baseName + ")+(Claude)+(" + price + ")+(" + shortDate + ")";
+}
+
 function saveToSheet(data, orderId) {
   if (!isClaudeRegistration(data)) return;
   const ss = getClaudeSpreadsheet();
@@ -1579,10 +1662,12 @@ function saveToSheet(data, orderId) {
   const modeTag = (data.mode || (parseInt(data.amount) >= 4000 ? "OFFLINE" : "ONLINE")).toUpperCase();
   const sessionModeDisplay = getModeOfSessionDisplay(data.mode, data.amount);
   const rzpTag = getRazorpayAccountTag(data);
+  const price = parseInt(data.amount) || 499;
+  const formattedSheetName = formatClaudeSheetName(data.name, price, new Date());
 
   sheet.appendRow([
-    new Date(), sanitizeCell(data.name), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
-    sessionModeDisplay, data.amount || 499, "INITIATED", orderId, "", "PENDING",
+    new Date(), sanitizeCell(formattedSheetName), sanitizeCell(data.email), "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""), sanitizeCell(data.profession || "General"),
+    sessionModeDisplay, price, "INITIATED", orderId, "", "PENDING",
     "NO", "NO", "NO", "NO", "NO", "NO", "NO", "NO", (data.promoCode || "CLAUDE") + " | MODE: " + modeTag + " | CERT: " + certTag + " | " + rzpTag
   ]);
 }
@@ -1701,7 +1786,9 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
 
     verifyPaymentWithRazorpayServer(cleanOrderId, cleanPaymentId, expectedAmountInr, isInternational);
 
-    const name = String(row[1] || (extraData && extraData.name) || "Learner").replace(/^'/, "");
+    const rawName = String(row[1] || (extraData && extraData.name) || "Learner").replace(/^'/, "");
+    const cleanName = extractBaseName(rawName);
+    const name = cleanName;
     const email = String(row[2] || (extraData && extraData.email) || "").replace(/^'/, "");
     const mode = (extraData && extraData.mode) || (expectedAmountInr >= 4000 ? "OFFLINE" : "ONLINE");
     const phoneClean = getLast10Digits(extraData && extraData.phone) || (row[3] ? row[3].toString().replace(/\D/g, '') : "");
@@ -1719,7 +1806,7 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
       let emailResult = { invoiceNumber: "TT/26-27/" + String(cleanPaymentId || cleanOrderId).replace(/[^A-Za-z0-9]/g, "").slice(-6).toUpperCase(), courseTitle: expectedAmountInr >= 4000 ? "Claude MasterClass 2026 (In-Person Workshop Chennai)" : "Claude MasterClass 2026 (Online Live Session)" };
       try {
         emailResult = sendMasterclassEmail(email, name, expectedAmountInr, mode, cleanPaymentId, cleanOrderId, phoneClean) || emailResult;
-        triggerWhatsAppCampaign(name, email, phoneClean);
+        triggerWhatsAppCampaign(cleanName, email, phoneClean, mode, expectedAmountInr);
       } catch (err) {
         writeToLogs("EMAIL_ERROR", err.message);
       }
@@ -1740,6 +1827,8 @@ function processVerifiedClaudePayment(orderId, paymentId, isInternational, clien
 
     const rzpTag = getRazorpayAccountTag(extraData || {});
     const isTestTx = isAuthorizedLiveTest(email, expectedAmountInr);
+    const finalFormattedName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+    sheet.getRange(foundIndex + 1, 2).setValue(sanitizeCell(finalFormattedName));
     sheet.getRange(foundIndex + 1, 8).setValue(isTestTx ? "✅ TEST_VERIFIED (₹1)" : "✅ PAID");
     sheet.getRange(foundIndex + 1, 10).setValue(sanitizeCell(cleanPaymentId));
     sheet.getRange(foundIndex + 1, 11).setValue("SENT ✅");
@@ -2018,15 +2107,53 @@ function sendWhatsAppImage(to, imageUrl, caption) {
   }
 }
 
-function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone) {
-  if (isNotificationSuppressed()) {
-    writeToLogs("WA_CAMPAIGN_SUPPRESSED", `Notification suppressed in environment: ${getAppEnvironment()} for ${contactEmail}`);
-    return;
+function triggerWhatsAppCampaign(contactName, contactEmail, contactPhone, mode, amount) {
+  if (isNotificationSuppressed() || isAuthorizedLiveTest(contactEmail, 1)) return;
+  const cleanTo = String(contactPhone || "").replace(/\D/g, "");
+  if (!cleanTo) return;
+  const toPhone = cleanTo.length === 10 ? ("91" + cleanTo) : cleanTo;
+  const numAmount = Number(amount) || 499;
+  const isOffline = (mode && mode.toString().toLowerCase() === 'offline') || numAmount >= 4000;
+  const groupLink = isOffline ? WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_OFFLINE : WHATSAPP_CONFIG.WA_GROUP_LINK_CLAUDE_ONLINE;
+
+  // 1. Send Official Poster Image
+  if (WHATSAPP_CONFIG.POSTER_URL) {
+    try {
+      sendWhatsAppImage(toPhone, WHATSAPP_CONFIG.POSTER_URL, "Claude 3.5 AI MasterClass & MCP Automation");
+    } catch (e) {
+      if (typeof writeToLogs === "function") writeToLogs("WA_IMAGE_ERROR", e.message);
+    }
   }
-  var url = "https://login.aifunnels.app/api/automations/6a43848a31b24/execute";
-  var payload = { "api_token": getScriptSecret("AIFUNNELS_API_TOKEN"), "contact_name": contactName, "contact_email": contactEmail, "contact_phone": contactPhone, "sf.p_name": contactName };
-  var options = { "method": "post", "contentType": "application/json", "payload": JSON.stringify(payload), "muteHttpExceptions": true };
-  try { UrlFetchApp.fetch(url, options); } catch(e) {}
+
+  // 2. Send Detailed Course Confirmation Message
+  let welcomeMsg = "Welcome, " + (contactName || "Learner") + "! 🤖 Your registration is confirmed for the Claude 3.5 AI MasterClass (" + (isOffline ? "In-Person Chennai Workshop" : "2-Day Live Online Session") + ").\n\n";
+  if (isOffline) {
+    welcomeMsg += "📍 Venue: Vestin Park Hotel, Egmore, Chennai\n";
+    welcomeMsg += "🕒 Time: 9:00 AM – 5:30 PM IST (Hotel Buffet Lunch & High Tea Included)\n\n";
+  } else {
+    welcomeMsg += "📅 Dates: " + getUpcomingMasterclassDates(false).dateText + "\n";
+    welcomeMsg += "🕒 Time: 5:30 PM – 8:30 PM IST (Zoom Live Virtual)\n\n";
+  }
+  welcomeMsg += "📚 Key Focus: Claude 3.5 Sonnet Prompting, Custom Model Context Protocols (MCP), AI Coding & Full-Stack Automation.\n\n";
+  welcomeMsg += "📄 Note: Your official GST Tax Invoice has been sent to your registered email address.\n\n";
+  welcomeMsg += "👉 Please join our exclusive WhatsApp Community for live session links & code materials:\n" + groupLink + "\n\n";
+  welcomeMsg += "If you have any doubts, feel free to call or WhatsApp us at +91 70103 40494.";
+
+  try {
+    sendWhatsAppText(toPhone, welcomeMsg);
+  } catch (e) {
+    if (typeof writeToLogs === "function") writeToLogs("WA_TEXT_ERROR", e.message);
+  }
+
+  // 3. Gracefully trigger AIFunnels automation if API token is present
+  try {
+    const token = getOptionalScriptSecret("AIFUNNELS_API_TOKEN");
+    if (token) {
+      const url = "https://login.aifunnels.app/api/automations/6a43848a31b24/execute";
+      const payload = { "api_token": token, "contact_name": contactName, "contact_email": contactEmail, "contact_phone": toPhone, "sf.p_name": contactName };
+      UrlFetchApp.fetch(url, { method: "post", contentType: "application/json", payload: JSON.stringify(payload), muteHttpExceptions: true });
+    }
+  } catch (e) {}
 }
 
 function writeToLogs(event, data) {
@@ -2058,9 +2185,14 @@ function markWhatsappClicked(orderId) {
 
 function fetchRazorpayPaymentForOrder(orderId, isIntl) {
   try {
-    const keyId = isIntl ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-    const keySecret = getOptionalScriptSecret(isIntl ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
-    if (!keySecret) return null;
+    let keyId = null;
+    let keySecret = null;
+    try {
+      keyId = getRazorpayKeyId(isIntl);
+      keySecret = getRazorpayKeySecret(isIntl);
+    } catch (e) {
+      return null;
+    }
     const credentials = Utilities.base64Encode(keyId + ":" + keySecret);
     const url = "https://api.razorpay.com/v1/orders/" + encodeURIComponent(orderId) + "/payments";
     const res = UrlFetchApp.fetch(url, {
@@ -2110,7 +2242,11 @@ function reconcilePendingPayments() {
 
     if (isStuck && effectivePayId.startsWith("pay_")) {
       const payId = effectivePayId;
-      const name = String(row[1] || "Learner").replace(/^'/, "");
+      const rawName = String(row[1] || "Learner").replace(/^'/, "");
+  const cleanName = extractBaseName(rawName);
+  const name = cleanName;
+  const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+  sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
       const email = String(row[2] || "").replace(/^'/, "");
       const phoneClean = row[3] ? row[3].toString().replace(/\D/g, "") : "";
       const expectedAmountInr = Number(row[6]) || 499;
@@ -2128,7 +2264,7 @@ function reconcilePendingPayments() {
             if (emailRes && emailRes.invoiceNumber) {
               invoiceNo = emailRes.invoiceNumber;
             }
-            triggerWhatsAppCampaign(name, email, phoneClean);
+            triggerWhatsAppCampaign(cleanName, email, phoneClean, mode, expectedAmountInr);
           }
           sheet.getRange(i + 1, 11).setValue("SENT ✅");
         } catch (e) {
@@ -2159,11 +2295,23 @@ function reconcileClaudeMasterclassRows() {
 /**
  * Custom UI Menu inside Google Sheets for easy one-click management
  */
+
+function menuRecoverMissingRowsFromLogs() {
+  const ui = SpreadsheetApp.getUi();
+  try {
+    const res = recoverMissingRowsFromLogs();
+    ui.alert("Recovery Complete", "Added " + res.addedCount + " missing rows and updated " + res.updatedCount + " records from Logs tab.", ui.ButtonSet.OK);
+  } catch (err) {
+    ui.alert("Recovery Error", err.message, ui.ButtonSet.OK);
+  }
+}
+
 function onOpen() {
   try {
     SpreadsheetApp.getUi()
       .createMenu("🎓 Claude Masterclass")
       .addItem("⚡ Reconcile All Stuck Payments (Check Razorpay & Send Invoices)", "menuReconcileStuckPayments")
+        .addItem("🔄 Recover Missing Rows from Logs Tab", "menuRecoverMissingRowsFromLogs")
       .addItem("✅ Mark Selected Row as PAID & Send Invoice", "menuMarkSelectedRowPaidAndSendInvoice")
       .addItem("📧 Resend Invoice to Selected Row", "menuResendInvoiceToSelectedRow")
       .addToUi();
@@ -2186,7 +2334,11 @@ function menuMarkSelectedRowPaidAndSendInvoice() {
   }
 
   const row = sheet.getRange(rowIndex, 1, 1, 20).getValues()[0];
-  const name = String(row[1] || "Learner").replace(/^'/, "");
+  const rawName = String(row[1] || "Learner").replace(/^'/, "");
+  const cleanName = extractBaseName(rawName);
+  const name = cleanName;
+  const formattedSheetName = formatClaudeSheetName(cleanName, expectedAmountInr, row[0]);
+  sheet.getRange(rowIndex, 2).setValue(sanitizeCell(formattedSheetName));
   const email = String(row[2] || "").replace(/^'/, "");
   const phone = row[3] ? row[3].toString().replace(/\D/g, "") : "";
   const expectedAmountInr = Number(row[6]) || 499;
@@ -2379,11 +2531,13 @@ function saveLandingLeadFromRegistration(data, orderId) {
   const sheet = getLandingLeadsSheet(ss);
   const utm = data.utm || {};
   const cleanPhone = String(data.phone || "").replace(/[^\d+]/g, "");
+  const price = parseInt(data.amount) || 499;
+  const formattedSheetName = formatClaudeSheetName(data.name, price, new Date());
   
   sheet.appendRow([
     new Date(),
     orderId || ("lead_" + Utilities.getUuid().replace(/-/g, "").substring(0, 16)),
-    sanitizeCell(data.name || ""),
+    sanitizeCell(formattedSheetName),
     "'" + cleanPhone,
     sanitizeCell(data.email || ""),
     sanitizeCell(String(data.pageUrl || "https://course.techtycoon.in/claude_masterclass/#online").substring(0, 500)),
@@ -2528,9 +2682,10 @@ function recoverMissingRowsFromLogs() {
 
       const sessionDisplay = finalAmount >= 4000 ? "Offline Session (In-Person Chennai)" : "Online Session (Zoom Live)";
 
+      const formattedSheetName = formatClaudeSheetName(finalName, finalAmount, p.time || new Date());
       regSheet.appendRow([
         p.time || new Date(),
-        sanitizeCell(finalName),
+        sanitizeCell(formattedSheetName),
         sanitizeCell(finalEmail),
         "'" + String(finalPhone).replace(/[^\d+\-\s]/g, ""),
         sanitizeCell(finalProfession),
@@ -2568,9 +2723,10 @@ function recoverMissingRowsFromLogs() {
     if (finalAmount > 10000) finalAmount = finalAmount / 100;
     const sessionDisplay = finalAmount >= 4000 ? "Offline Session (In-Person Chennai)" : "Online Session (Zoom Live)";
 
+    const formattedInitName = formatClaudeSheetName(init.name || "Learner", finalAmount, init.time || new Date());
     regSheet.appendRow([
       init.time || new Date(),
-      sanitizeCell(init.name || ""),
+      sanitizeCell(formattedInitName),
       sanitizeCell(init.email || ""),
       "'" + String(init.phone || "").replace(/[^\d+\-\s]/g, ""),
       sanitizeCell(init.profession || "General"),

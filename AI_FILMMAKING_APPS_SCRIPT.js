@@ -3,16 +3,16 @@
  * 3-HOURS AI FILMMAKING & VIDEO GENERATION LIVE WEBINAR — APPS SCRIPT SYSTEM
  * Schedule: Every Sunday Morning (10:00 AM – 1:00 PM IST)
  * Pricing: ₹99 (Live Session) | ₹499 (₹99 Live Session + ₹400 Session PDF & Material)
- * Technical logs go to "Logs" | Registrations go to "Sheet1" | Leads go to "Landing_Leads"
+ * Technical logs go to "Logs" | Registrations go to "AI-Filmmaking" | Leads go to "Landing_Leads"
  * ============================================================================
  */
 
-const SHEET_NAME_REG = "Sheet1";
+const SHEET_NAME_REG = "AI-Filmmaking";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_HEADERS = [
-  "Timestamp", "Name", "Email", "Phone", "Profession", "Language", "Amount",
-  "Status", "Batch", "SessionDate", "Order ID", "Payment ID", "Email Status",
+  "Timestamp", "Name", "Email", "Phone", "Profession", "Payment Type", "Amount",
+  "", "Status", "SessionDate", "Order ID", "Payment ID", "Email Status",
   "WhatsApp Clicked", "Reminder 24h", "Reminder 2h", "Reminder 15m",
   "Page URL", "Session Time", "Preferred Slot"
 ];
@@ -80,7 +80,53 @@ function setupSheetHeaders() {
   // 4. Recover all paid & initiated users from Logs and Landing_Leads into Sheet1
   const recovery = recoverAllFromLogsAndLeads();
 
+  // 5. Clean up bloated temporary invoice state keys to keep Script Properties under the 50-item Google limit
+  cleanupScriptProperties();
+
   return "All 3 tabs (Sheet1, Landing_Leads, Logs) initialized; recovered " + recovery.paidRecoveredCount + " paid & " + recovery.syncedCount + " total users to Sheet1!";
+}
+
+/**
+ * Run this function from the Apps Script Editor (<>) to:
+ * 1. Clean up temporary INVOICE_STATE_ keys that exceeded Google's 50-property limit.
+ * 2. Immediately UNLOCK the Settings UI so you can add properties manually.
+ * 3. Or directly set RAZORPAY_KEY_SECRET by passing your secret key below!
+ */
+function cleanupScriptProperties(optionalRazorpaySecret) {
+  const props = PropertiesService.getScriptProperties();
+  if (!props) return "ScriptProperties not accessible";
+  const all = props.getProperties();
+
+  // Preserve essential properties
+  const cleanConfig = {
+    "APP_ENVIRONMENT": all["APP_ENVIRONMENT"] || "production",
+    "WEBHOOK_VERIFY_TOKEN": all["WEBHOOK_VERIFY_TOKEN"] || DEFAULT_WEBHOOK_VERIFY_TOKEN,
+    "RAZORPAY_KEY_ID": all["RAZORPAY_KEY_ID"] || "rzp_live_T2CbVONQc6qrqj",
+    "RAZORPAY_KEY_SECRET": (optionalRazorpaySecret && String(optionalRazorpaySecret).trim()) || all["RAZORPAY_KEY_SECRET"] || "",
+    "RAZORPAY_KEY_ID_INTL": all["RAZORPAY_KEY_ID_INTL"] || "rzp_live_gfoS1OjC8tvWjP",
+    "FUNNELSDONE_LOCATION_ID": all["FUNNELSDONE_LOCATION_ID"] || "uUUUKRH7EP2A0oJBv4Zb",
+    "WHATSAPP_PHONE_NUMBER_ID": all["WHATSAPP_PHONE_NUMBER_ID"] || "1089787377552637",
+    "WA_GROUP_LINK_FILMMAKING": "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM"
+  };
+
+  // Wipe all bloated properties in ONE atomic call (avoids Google Apps Script RPC rate limit error)
+  props.deleteAllProperties();
+
+  // Re-save only the 8 essential properties in ONE atomic call
+  props.setProperties(cleanConfig);
+
+  const remainingCount = Object.keys(props.getProperties()).length;
+  Logger.log("🎉 SUCCESS! Properties reset to exactly " + remainingCount + " keys. Google Settings UI is now 100% UNLOCKED!");
+  return "Reset to " + remainingCount + " properties. UI is unlocked!";
+}
+
+/**
+ * Quick 1-click function: Paste your Razorpay Secret Key here and click Run!
+ * This sets RAZORPAY_KEY_SECRET and unblocks the UI in one step.
+ */
+function setRazorpayKeySecret() {
+  const YOUR_SECRET = "OzHzKfvHiwbmvkTCPxkWC1a0";
+  return cleanupScriptProperties(YOUR_SECRET);
 }
 
 function getScriptSecret(key) {
@@ -269,13 +315,45 @@ function validatePaymentEnvironment(paymentEntity) {
   }
 }
 
+const DEFAULT_FILMMAKING_WA_LINK = "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh";
+const AI_FILMMAKING_BATCH_LINKS = {
+  102: "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh", // 20th Dec 2026 (AI-Film Making Batch-102)
+  103: "https://chat.whatsapp.com/IAK1ChP77r94gLpKTv4LOG", // 27th Dec 2026 (AI-Film Making Batch-103)
+  104: "https://chat.whatsapp.com/LQ5FsQwWGWrCgvQMsgz6ee", // 3rd Jan 2027 (AI-Film Making Batch-104)
+  105: "https://chat.whatsapp.com/Gf5N790qqWh7Pb0a1NcDAv", // 10th Jan 2027 (AI-Film Making Batch-105)
+  106: "https://chat.whatsapp.com/Hkb7oc93KNDL1Z2FOrfCis", // 17th Jan 2027 (AI-Film Making Batch-106)
+  107: "https://chat.whatsapp.com/DZHqmLi1Ms3GPp08WMrdd1", // 24th Jan 2027 (AI-Film Making Batch-107)
+  108: "https://chat.whatsapp.com/J3cLoTEYAvM2SADvYW8UmR", // 31st Jan 2027 (AI-Film Making Batch-108)
+  109: "https://chat.whatsapp.com/CyWWKB4Ab472QcZirWqI2U", // 7th Feb 2027 (AI-Film Making Batch-109)
+  110: "https://chat.whatsapp.com/JvROoRHWbFVKpH5kusWGnb", // 14th Feb 2027 (AI-Film Making Batch-110)
+  111: "https://chat.whatsapp.com/GSYqsDJ4rs8FaypyTBYydR", // 21st Feb 2027 (AI-Film Making Batch-111)
+  112: "https://chat.whatsapp.com/ImBy1oU7vrJ9XtTN5Of35K"  // 28th Feb 2027 (AI-Film Making Batch-112)
+};
+
+function getActiveFilmmakingBatchNumber(targetDate) {
+  const anchorMs = Date.UTC(2026, 11, 20); // Dec 20, 2026 = Batch 102
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const targetIst = new Date(targetDate.getTime() + istOffsetMs);
+  const targetUtcMidnight = Date.UTC(targetIst.getUTCFullYear(), targetIst.getUTCMonth(), targetIst.getUTCDate());
+  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000));
+  return 102 + weeksDiff;
+}
+
+function getActiveFilmmakingWhatsAppLink() {
+  const sessionDate = getUpcomingWebinarTime();
+  const batchNum = getActiveFilmmakingBatchNumber(sessionDate);
+  const batchLink = (AI_FILMMAKING_BATCH_LINKS[batchNum] || "").trim();
+  if (batchLink) return batchLink;
+  return DEFAULT_FILMMAKING_WA_LINK || getOptionalScriptSecret("WA_GROUP_LINK_FILMMAKING");
+}
+
 const WHATSAPP_CONFIG = {
   get ACCESS_TOKEN() { return getScriptSecret("WHATSAPP_ACCESS_TOKEN"); },
   get PHONE_NUMBER_ID() { return getWhatsAppPhoneNumberId(); },
   PHONE_NUMBER: "917010340494",
   SUPPORT_PHONE: "916379209689",
-  WA_GROUP_LINK: getOptionalScriptSecret("WA_GROUP_LINK_FILMMAKING") || "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM",
-  WA_COMMUNITY_LINK: "https://chat.whatsapp.com/EpsuzpxGz6F98ml2GUBejC",
+  get WA_GROUP_LINK() { return getActiveFilmmakingWhatsAppLink(); },
+  get WA_COMMUNITY_LINK() { return getActiveFilmmakingWhatsAppLink(); },
   POSTER_URL: getOptionalScriptSecret("POSTER_URL_FILMMAKING") || ""
 };
 
@@ -300,19 +378,17 @@ const TEST_EMAILS = ["ambroseselva001@gmail.com", "techtycoondigitalsolutions@gm
 
 /**
  * Returns the upcoming Sunday Morning 10:00 AM IST session date/time.
+ * Cutoff: Sunday 9:00 AM IST rolls over automatically to next Sunday.
  */
 function getNextSundaySession(now) {
   now = now || new Date();
-  const day = now.getDay(); // 0: Sunday
-  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 10, 0, 0);
-  if (day === 0) {
-    const cutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 0, 0);
-    if (now.getTime() >= cutoff.getTime()) target.setDate(target.getDate() + 7);
-  } else {
-    const diff = (7 - day) % 7;
-    target.setDate(target.getDate() + diff);
-  }
-  return target;
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const istNow = new Date(now.getTime() + istOffsetMs);
+  const day = istNow.getUTCDay(); // 0: Sunday
+  const istHour = istNow.getUTCHours();
+  const diff = day === 0 ? (istHour >= 9 ? 7 : 0) : (7 - day);
+  const targetUtcMs = Date.UTC(istNow.getUTCFullYear(), istNow.getUTCMonth(), istNow.getUTCDate() + diff, 10, 0, 0) - istOffsetMs;
+  return new Date(targetUtcMs);
 }
 
 function getUpcomingWebinarTime() {
@@ -423,12 +499,67 @@ function doGet(e) {
     return createJsonResponse({ success: true, leads: getLandingLeads() });
   }
 
+  if (params.action === 'getSpreadsheetInfo') {
+    if (!isValidAdminToken(params.token, verifyToken)) {
+      return createJsonResponse({ success: false, error: "Unauthorized access token" });
+    }
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    return createJsonResponse({
+      success: true,
+      spreadsheetId: ss.getId ? ss.getId() : "",
+      spreadsheetName: ss.getName ? ss.getName() : "",
+      spreadsheetUrl: ss.getUrl ? ss.getUrl() : "",
+      sheets: ss.getSheets().map(function(s) { return { name: s.getName(), lastRow: s.getLastRow() }; })
+    });
+  }
+
   return ContentService.createTextOutput("AI Filmmaking & Video Generation Live Webinar Automation is running.");
 }
 
 // ------------------------------------------------------------
 // 2. WEBHOOK: POST (Leads, Payments, & Incoming Messages)
 // ------------------------------------------------------------
+function isAiFilmmakingFrontendPayload(body) {
+  if (!body || typeof body !== "object") return false;
+  const pKey = String(body.product_key || body.target_product || "").trim().toLowerCase();
+  if (pKey) return pKey === EXPECTED_PRODUCT_KEY;
+
+  const pageUrl = String(body.pageUrl || "").trim().toLowerCase();
+  const course = String(body.course || "").trim().toLowerCase();
+  const otherMarkers = ["claude", "ai_masterclass", "ai-masterclass", "ai_bundle", "ai-bundle", "upscale", "academy", "ai_bgm", "ai-bgm", "consulting"];
+  for (let i = 0; i < otherMarkers.length; i++) {
+    if (pageUrl.indexOf(otherMarkers[i]) !== -1 || course.indexOf(otherMarkers[i]) !== -1) {
+      return false;
+    }
+  }
+  if (pageUrl) {
+    return pageUrl.indexOf("ai_filmmaking") !== -1 ||
+      pageUrl.indexOf("ai-filmmaking") !== -1 ||
+      pageUrl.indexOf("ai_video_generation") !== -1 ||
+      pageUrl.indexOf("ai-video-generation") !== -1;
+  }
+  if (course) {
+    return course.indexOf("filmmaking") !== -1 || course.indexOf("video generation") !== -1;
+  }
+  return false;
+}
+
+function orderExistsInFilmmakingSheet(orderId) {
+  const cleanOrd = String(orderId || "").trim();
+  if (!cleanOrd) return false;
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME_REG) || ss.getSheetByName("Sheet1");
+    if (!sheet || sheet.getLastRow() <= 1) return false;
+    const layout = getRegSheetLayout(sheet);
+    const rows = sheet.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      if (String(rows[i][layout.orderId] || "").trim() === cleanOrd) return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
 function doPost(e) {
   const rawData = (e && e.postData && e.postData.contents) ? e.postData.contents : "{}";
   writeToLogs("RAW_WEBHOOK", rawData.substring(0, 2000));
@@ -437,6 +568,10 @@ function doPost(e) {
     const body = JSON.parse(rawData);
 
     if (body.action === "saveLandingLead") {
+      if (!isAiFilmmakingFrontendPayload(body)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking saveLandingLead: " + String(body.pageUrl || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       return createJsonResponse(saveLandingLead(body));
     }
 
@@ -460,11 +595,13 @@ function doPost(e) {
       if (!paymentEntity || !paymentEntity.order_id || !paymentEntity.id) {
         return createJsonResponse({ success: false, error: "Invalid webhook payment entity" });
       }
-      // Strict isolation: only process ai_filmmaking payments, never ai_masterclass
       const noteProductKey = String((paymentEntity.notes && paymentEntity.notes.product_key) || body.target_product || "").trim().toLowerCase();
-      if (noteProductKey && noteProductKey !== EXPECTED_PRODUCT_KEY) {
-        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment (" + noteProductKey + "): " + paymentEntity.id);
-        return createJsonResponse({ success: false, ignored: true, reason: "Belongs to " + noteProductKey + ", not ai_filmmaking" });
+      const noteCourse = String((paymentEntity.notes && paymentEntity.notes.course) || paymentEntity.description || "").trim().toLowerCase();
+      const isFilmmakingWebhook = (noteProductKey === EXPECTED_PRODUCT_KEY) ||
+        (!noteProductKey && (noteCourse.indexOf("filmmaking") !== -1 || orderExistsInFilmmakingSheet(paymentEntity.order_id)));
+      if (!isFilmmakingWebhook) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment (" + (noteProductKey || "no_product_key") + "): " + paymentEntity.id);
+        return createJsonResponse({ success: false, ignored: true, reason: "Belongs to " + (noteProductKey || "other_product") + ", not ai_filmmaking" });
       }
       const res = updatePaymentStatusFromWebhook(
         paymentEntity.order_id,
@@ -483,11 +620,19 @@ function doPost(e) {
     }
 
     if (body.paymentSuccess === true || body.action === "payment_success") {
+      if (!isAiFilmmakingFrontendPayload(body) && !orderExistsInFilmmakingSheet(body.razorpay_order_id || body.orderId)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking payment_success: " + String(body.pageUrl || body.course || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       const res = updatePaymentStatus(body);
       return createJsonResponse(res);
     }
 
     if (body.name && body.email && body.phone && !body.object) {
+      if (!isAiFilmmakingFrontendPayload(body)) {
+        writeToLogs("ISOLATION_SKIP", "Ignored non-filmmaking checkout: " + String(body.pageUrl || body.course || ""));
+        return createJsonResponse({ success: false, ignored: true, reason: "Not AI-Filmmaking landing page" });
+      }
       const isIntl = isForeignUser(body);
       let orderId = "";
       try {
@@ -766,31 +911,17 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
   const props = PropertiesService.getScriptProperties();
 
   if (isMockInvoiceAdapterEnabled()) {
-    const mockInvNum = "STAGE-INV-" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-      props.setProperty("VERIFIED_INV_" + cleanPayId, mockInvNum);
-    }
-    return mockInvNum;
+    return "STAGE-INV-" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
   }
 
   if (isAuthorizedLiveTest(customerEmail, totalAmount)) {
-    const mockInvNum = "TEST-TT/26-27/" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-      props.setProperty("VERIFIED_INV_" + cleanPayId, mockInvNum);
-    }
-    return mockInvNum;
+    return "TEST-TT/26-27/" + (cleanPayId.replace(/\D/g, "").slice(-4) || "1001");
   }
 
   // Fallback local invoice sequence if FUNNELSDONE_PIT_TOKEN is not configured yet
   const pitToken = getOptionalScriptSecret("FUNNELSDONE_PIT_TOKEN");
   if (!pitToken) {
-    const localInv = "TT/26-27/AIF-" + (cleanPayId.replace(/\D/g, "").slice(-5) || "1001");
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-    }
-    return localInv;
+    return "TT/26-27/AIF-" + (cleanPayId.replace(/\D/g, "").slice(-5) || "1001");
   }
 
   try {
@@ -915,9 +1046,6 @@ function syncInvoiceWithFunnelsDone(customerName, customerEmail, customerPhone, 
       });
     }
 
-    if (props && cleanPayId) {
-      props.setProperty("INVOICE_STATE_" + cleanPayId, "RESOLVED");
-    }
     return "TT/26-27/" + nextInvoiceNumber;
   } catch (err) {
     writeToLogs("FUNNELSDONE_SYNC_ERROR", err.message);
@@ -936,7 +1064,7 @@ function sendMasterclassEmail(email, name, sessionDate, sessionTime, totalAmount
   const fdCourseName = isPdfMaterial
     ? "AI Filmmaking Live Webinar + Session PDF & Material"
     : "AI Filmmaking & Video Generation Live Webinar";
-  const waGroupLink = WHATSAPP_CONFIG.WA_GROUP_LINK;
+  const waGroupLink = "https://chat.whatsapp.com/GuJIGDcfIIfDZHlG0MduvM";
   const platformText = "Online Live Interactive Studio (Link will be shared in WhatsApp group)";
 
   let fdInvoiceNo = syncInvoiceWithFunnelsDone(name, email, phone, fdCourseName, totalAmount || 99, paymentId, orderId);
@@ -1158,7 +1286,15 @@ function validateMasterclassAmount(data) {
 function createRazorpayOrder(data) {
   const isInternational = isForeignUser(data);
   const keyId = isInternational ? getRazorpayKeyId(true) : getRazorpayKeyId(false);
-  const keySecret = getScriptSecret(isInternational ? "RAZORPAY_KEY_SECRET_INTL" : "RAZORPAY_KEY_SECRET");
+  let keySecret = "";
+  if (isInternational) {
+    keySecret = getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL") || getOptionalScriptSecret("RAZORPAY_KEY_SECRET");
+  } else {
+    keySecret = getOptionalScriptSecret("RAZORPAY_KEY_SECRET");
+  }
+  if (!keySecret) {
+    throw new Error("Missing required Script Property: RAZORPAY_KEY_SECRET");
+  }
   const validAmount = validateMasterclassAmount(data);
   const isPdfMaterial = String(data.hasPdfMaterial || "").toUpperCase() === "YES" || Number(validAmount) === 499;
   const courseName = isPdfMaterial
@@ -1190,9 +1326,9 @@ function createRazorpayOrder(data) {
 }
 
 function getRegSheetLayout(sheet) {
-  return {
-    status: 7,
-    batch: 8,
+  const layout = {
+    status: 8,
+    batch: 7,
     sessionDate: 9,
     orderId: 10,
     paymentId: 11,
@@ -1206,6 +1342,30 @@ function getRegSheetLayout(sheet) {
     preferredSlot: 19,
     isCustomOrder: true
   };
+  try {
+    if (sheet && sheet.getLastRow() >= 1) {
+      const headers = sheet.getRange(1, 1, 1, Math.max(20, sheet.getLastColumn())).getValues()[0]
+        .map(function(h) { return String(h || "").trim().toLowerCase(); });
+      const findCol = function(name, fallback) {
+        const idx = headers.indexOf(name);
+        return idx !== -1 ? idx : fallback;
+      };
+      layout.status = findCol("status", layout.status);
+      layout.batch = findCol("batch", layout.batch);
+      layout.sessionDate = findCol("sessiondate", layout.sessionDate);
+      layout.orderId = findCol("order id", layout.orderId);
+      layout.paymentId = findCol("payment id", layout.paymentId);
+      layout.emailStatus = findCol("email status", layout.emailStatus);
+      layout.whatsappClicked = findCol("whatsapp clicked", layout.whatsappClicked);
+      layout.reminder24h = findCol("reminder 24h", layout.reminder24h);
+      layout.reminder2h = findCol("reminder 2h", layout.reminder2h);
+      layout.reminder15m = findCol("reminder 15m", layout.reminder15m);
+      layout.pageUrl = findCol("page url", layout.pageUrl);
+      layout.sessionTime = findCol("session time", layout.sessionTime);
+      layout.preferredSlot = findCol("preferred slot", layout.preferredSlot);
+    }
+  } catch (e) {}
+  return layout;
 }
 
 function buildRegSheetRow(layout, fields) {
@@ -1262,7 +1422,7 @@ function saveToSheet(data, orderId) {
     email: sanitizeCell(data.email),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
     profession: sanitizeCell(data.userType || "Content Creator / Filmmaker"),
-    language: sanitizeCell(data.modeOfSession || data.language || "Sunday 10 AM - 1 PM IST (Live Webinar)"),
+    language: sanitizeCell(data.modeOfSession || data.language || (Number(data.amount) === 499 ? "Live +PDF Resources" : "Live AI Film making Session")),
     amount: validAmount,
     status: "INITIATED",
     batch: sanitizeCell(data.batch || "Sunday Morning 10:00 AM - 1:00 PM IST"),
@@ -1551,14 +1711,17 @@ function recoverAllFromLogsAndLeads() {
       if (matchedIdx !== -1) {
         const existingStatus = String(regRows[matchedIdx][layout.status] || "").trim();
         const existingPayId = String(regRows[matchedIdx][layout.paymentId] || "").trim().replace(/^'/, "");
-        if (existingStatus !== targetStatus || existingPayId !== pu.paymentId) {
-          if (pu.name && (!regRows[matchedIdx][1] || String(regRows[matchedIdx][1]).trim() === "Learner")) {
+        const existingEmail = String(regRows[matchedIdx][2] || "").trim().toLowerCase();
+        const emailMismatched = pu.email && existingEmail && existingEmail !== pu.email;
+
+        if (existingStatus !== targetStatus || existingPayId !== pu.paymentId || emailMismatched) {
+          if (pu.name) {
             regSheet.getRange(matchedIdx + 1, 2).setValue(sanitizeCell(pu.name));
           }
-          if (pu.email && !regRows[matchedIdx][2]) {
+          if (pu.email) {
             regSheet.getRange(matchedIdx + 1, 3).setValue(sanitizeCell(pu.email));
           }
-          if (pu.phone && !regRows[matchedIdx][3]) {
+          if (pu.phone) {
             regSheet.getRange(matchedIdx + 1, 4).setValue("'" + pu.phone.replace(/[^\d+\-\s]/g, ""));
           }
           if (pu.amount) {
@@ -1579,7 +1742,7 @@ function recoverAllFromLogsAndLeads() {
           email: sanitizeCell(pu.email),
           phone: "'" + String(pu.phone || "").replace(/[^\d+\-\s]/g, ""),
           profession: "Content Creator / Filmmaker",
-          language: sanitizeCell(pu.language || (pu.amount === 499 ? "Sunday 10 AM - 1 PM IST (Live + Session PDF & Material)" : "Sunday 10 AM - 1 PM IST (Live Webinar)")),
+          language: sanitizeCell(pu.language || (pu.amount === 499 ? "Live +PDF Resources" : "Live AI Film making Session")),
           amount: pu.amount || 99,
           status: targetStatus,
           batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -1632,7 +1795,7 @@ function recoverAllFromLogsAndLeads() {
         email: sanitizeCell(iu.email),
         phone: "'" + String(iu.phone || "").replace(/[^\d+\-\s]/g, ""),
         profession: sanitizeCell(iu.userType || "Content Creator / Filmmaker"),
-        language: sanitizeCell(iu.language || "Sunday 10 AM - 1 PM IST (Live Webinar)"),
+        language: sanitizeCell(iu.language || "Live AI Film making Session"),
         amount: amt,
         status: "INITIATED",
         batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -1737,7 +1900,7 @@ function syncLandingLeadsToSheet1() {
         email: sanitizeCell(leadEmail),
         phone: "'" + leadPhoneRaw.replace(/[^\d+\-\s]/g, ""),
         profession: "Content Creator / Filmmaker",
-        language: "Sunday 10 AM - 1 PM IST (Live Webinar)",
+        language: "Live AI Film making Session",
         amount: amt,
         status: "INITIATED",
         batch: "Sunday Morning 10:00 AM - 1:00 PM IST",
@@ -1976,7 +2139,7 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
         ? cleanOrderId
         : ("order_" + (cleanPaymentId ? cleanPaymentId.replace(/^pay_/, "") : Date.now()));
       const modeLabel = (extraData && (extraData.modeOfSession || extraData.language)) ||
-        (Number(clientSuppliedAmount) === 499 ? "Online Live Session + Session PDF & Material" : "Online Live Session (Sunday 10 AM - 1 PM)");
+        (Number(clientSuppliedAmount) === 499 ? "Live +PDF Resources" : "Live AI Film making Session");
       sheet.appendRow(buildRegSheetRow(layout, {
         timestamp: new Date(),
         name: sanitizeCell((extraData && extraData.name) || "Learner"),
@@ -2039,9 +2202,6 @@ function processVerifiedFilmmakingPayment(orderId, paymentId, isInternational, c
     sheet.getRange(targetRowIndex + 1, layout.emailStatus + 1).setValue("SENT ✅");
     SpreadsheetApp.flush();
 
-    if (props && cleanPaymentId) {
-      props.setProperty("PROCESSED_PAY_" + cleanPaymentId, new Date().toISOString());
-    }
 
     return {
       success: true,
@@ -2235,6 +2395,38 @@ function checkAndSendReminders() {
   }
 }
 
+function fetchCapturedPaymentForOrder(orderId) {
+  const cleanOrderId = String(orderId || "").trim();
+  if (!cleanOrderId || !cleanOrderId.startsWith("order_")) return null;
+  const keyPairs = [
+    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET") },
+    { id: getOptionalScriptSecret("RAZORPAY_KEY_ID_INTL"), secret: getOptionalScriptSecret("RAZORPAY_KEY_SECRET_INTL") }
+  ];
+  for (let k = 0; k < keyPairs.length; k++) {
+    const pair = keyPairs[k];
+    if (!pair.id || !pair.secret) continue;
+    try {
+      const creds = Utilities.base64Encode(pair.id + ":" + pair.secret);
+      const res = UrlFetchApp.fetch("https://api.razorpay.com/v1/orders/" + encodeURIComponent(cleanOrderId) + "/payments", {
+        method: "get",
+        headers: { Authorization: "Basic " + creds },
+        muteHttpExceptions: true
+      });
+      if (res.getResponseCode() === 200) {
+        const parsed = JSON.parse(res.getContentText() || "{}");
+        const items = Array.isArray(parsed.items) ? parsed.items : [];
+        for (let j = 0; j < items.length; j++) {
+          if (items[j] && items[j].status === "captured") {
+            return items[j];
+          }
+        }
+        return null;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
 function reconcileAiFilmmakingRows() {
   const recovery = recoverAllFromLogsAndLeads();
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -2242,12 +2434,30 @@ function reconcileAiFilmmakingRows() {
   const layout = getRegSheetLayout(sheet);
   const rows = sheet.getDataRange().getValues();
   let resolvedCount = 0;
+  let razorpayRecoveredCount = 0;
 
-  for (let i = 1; i < rows.length; i++) {
+  // Check recent INITIATED rows (last 50 rows) directly against Razorpay Orders API
+  const startIdx = Math.max(1, rows.length - 50);
+  for (let i = startIdx; i < rows.length; i++) {
     const row = rows[i];
-    const status = String(row[layout.status] || "").trim();
+    const status = String(row[layout.status] || "").trim().toUpperCase();
     const orderId = String(row[layout.orderId] || "").trim();
     const payId = String(row[layout.paymentId] || "").trim().replace(/^'/, "");
+
+    if (status === "INITIATED" && orderId.startsWith("order_") && !payId.startsWith("pay_")) {
+      const captured = fetchCapturedPaymentForOrder(orderId);
+      if (captured && captured.id) {
+        const amtInr = captured.amount ? Math.round(Number(captured.amount) / 100) : (Number(row[6]) || 99);
+        processVerifiedFilmmakingPayment(orderId, captured.id, false, amtInr, {
+          email: captured.email || row[2],
+          phone: captured.contact || row[3],
+          name: row[1]
+        });
+        razorpayRecoveredCount++;
+        continue;
+      }
+    }
+
     if (payId.startsWith("pay_") && status !== "✅ PAID" && !status.includes("TEST_VERIFIED")) {
       const name = String(row[1] || "Learner").replace(/^'/, "");
       const email = String(row[2] || "").replace(/^'/, "");
@@ -2264,7 +2474,7 @@ function reconcileAiFilmmakingRows() {
     }
   }
   SpreadsheetApp.flush();
-  return `Reconciliation complete. Recovered ${recovery.paidRecoveredCount} paid & ${recovery.syncedCount} total users from Logs/Landing_Leads and resolved ${resolvedCount} pending payment rows.`;
+  return `Reconciliation complete. Recovered ${recovery.paidRecoveredCount} from Logs, ${razorpayRecoveredCount} directly from Razorpay API, and resolved ${resolvedCount} pending rows.`;
 }
 
 function setupAutoReconcileTrigger() {
