@@ -316,15 +316,19 @@ const Community: React.FC = () => {
                 Claim All-Access Bundle — {formatINR(finalPrice)}
                 <ArrowRight className="w-5 h-5" />
               </motion.button>
-              <a
-                href="#programs"
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('programs');
+                  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
                 className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#0B1B3F] font-bold text-sm shadow-sm transition-all"
               >
                 Explore 3 Programs
-              </a>
+              </button>
             </motion.div>
 
-            {/* 4-Metric Trust Bar */}
+            {/* 4-Metric Trust Bar (Divided into 2 Color-Coded Groups) */}
             <motion.div
               variants={{
                 hidden: { opacity: 0, y: 12 },
@@ -337,20 +341,48 @@ const Community: React.FC = () => {
               className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"
             >
               {[
-                { icon: <Clock className="w-4 h-4 text-sky-600" />, label: 'Live Cohort', val: '15 Days Live' },
-                { icon: <Sparkles className="w-4 h-4 text-blue-600" />, label: 'Schedule', val: '1 Hr Daily Online' },
-                { icon: <Layers className="w-4 h-4 text-indigo-600" />, label: 'Platform', val: '10+ AI Courses' },
-                { icon: <InfinityIcon className="w-4 h-4 text-emerald-600" />, label: 'Validity', val: 'Lifetime Access' },
+                {
+                  icon: <Clock className="w-4 h-4 text-sky-600" />,
+                  label: 'Live Cohort',
+                  val: '15 Days Live',
+                  cardCls: 'bg-sky-50/90 border-sky-200',
+                  labelCls: 'text-sky-700',
+                  valCls: 'text-[#0B1B3F]',
+                },
+                {
+                  icon: <Sparkles className="w-4 h-4 text-sky-600" />,
+                  label: 'Schedule',
+                  val: '1 Hr Daily Online',
+                  cardCls: 'bg-sky-50/90 border-sky-200',
+                  labelCls: 'text-sky-700',
+                  valCls: 'text-[#0B1B3F]',
+                },
+                {
+                  icon: <Layers className="w-4 h-4 text-emerald-600" />,
+                  label: 'Platform',
+                  val: '10+ AI Courses',
+                  cardCls: 'bg-emerald-50/90 border-emerald-200',
+                  labelCls: 'text-emerald-700',
+                  valCls: 'text-[#064E3B]',
+                },
+                {
+                  icon: <InfinityIcon className="w-4 h-4 text-emerald-600" />,
+                  label: 'Validity',
+                  val: 'Lifetime Access',
+                  cardCls: 'bg-emerald-50/90 border-emerald-200',
+                  labelCls: 'text-emerald-700',
+                  valCls: 'text-[#064E3B]',
+                },
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="bg-white/90 border border-slate-200/90 rounded-xl p-3 text-left shadow-sm"
+                  className={`${stat.cardCls} border rounded-xl p-3 text-left shadow-sm`}
                 >
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mb-0.5">
+                  <div className={`flex items-center gap-1.5 text-[11px] font-bold mb-0.5 ${stat.labelCls}`}>
                     {stat.icon}
                     <span>{stat.label}</span>
                   </div>
-                  <div className="text-xs sm:text-sm font-extrabold text-[#0B1B3F]">{stat.val}</div>
+                  <div className={`text-xs sm:text-sm font-extrabold ${stat.valCls}`}>{stat.val}</div>
                 </div>
               ))}
             </motion.div>
@@ -464,7 +496,7 @@ const Community: React.FC = () => {
       </section>
 
       {/* 3 Cards Section */}
-      <section id="programs" className="py-10 px-4 sm:px-6 relative z-10">
+      <section id="programs" className="scroll-mt-20 py-10 px-4 sm:px-6 relative z-10">
         <div className="max-w-6xl mx-auto">
           <div className="grid md:grid-cols-3 gap-6 items-stretch">
             {/* CARD 1: Advance Live Claude Masterclass 20 Days */}
