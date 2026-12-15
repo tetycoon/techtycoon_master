@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   Calendar,
@@ -39,78 +40,73 @@ interface Phase {
 const CURRICULUM_PHASES: Phase[] = [
   {
     phase: 'Phase 01',
-    days: 'Days 1 – 5',
+    days: 'Days 1 – 4',
     title: 'Prompt Architecture & Context Engineering',
     subtitle: 'Move beyond basic chat into deterministic, high-precision Claude outputs.',
     icon: <Sparkles className="w-5 h-5 text-amber-400" />,
     topics: [
       'Day 1: Claude Ecosystem Deep Dive — Opus, Sonnet, Haiku & Extended Thinking',
       'Day 2: XML-Structured Prompting, System Instructions & Output Contracts',
-      'Day 3: Claude Projects, Knowledge Bases & Long-Context Memory Management',
-      'Day 4: Interactive Artifacts — Building Dashboards, Tools & Prototypes Live',
-      'Day 5: Business Research, SOP Generation & Multi-Document Synthesis',
+      'Day 3: Claude Projects, Knowledge Bases & Interactive Artifacts',
+      'Day 4: Business Research, SOP Generation & Multi-Document Synthesis',
     ],
   },
   {
     phase: 'Phase 02',
-    days: 'Days 6 – 10',
+    days: 'Days 5 – 8',
     title: 'Claude Skills, Workflows & Business Automation',
     subtitle: 'Package repeatable expertise into plug-and-play Claude Skills & pipelines.',
     icon: <Layers className="w-5 h-5 text-orange-400" />,
     topics: [
-      'Day 6: Designing Modular Claude Skills for Marketing, Sales & Operations',
-      'Day 7: Automated Content Engines — Brand Voice, Copywriting & Visual Briefs',
-      'Day 8: Data Analysis, Financial Modeling & Automated Executive Reporting',
-      'Day 9: Connecting Claude with Google Workspace, Sheets, Docs & Webhooks',
-      'Day 10: Mid-Cohort Live Clinic — Reviewing & Debugging Your Workflows',
+      'Day 5: Designing Modular Claude Skills for Marketing, Sales & Operations',
+      'Day 6: Automated Content Engines — Brand Voice, Copywriting & Visual Briefs',
+      'Day 7: Data Analysis, Financial Modeling & Automated Executive Reporting',
+      'Day 8: Connecting Claude with Google Workspace, Sheets, Docs & Webhooks',
     ],
   },
   {
     phase: 'Phase 03',
-    days: 'Days 11 – 15',
+    days: 'Days 9 – 12',
     title: 'Claude Code, MCP Servers & Tool Integrations',
     subtitle: 'Build real software, automate terminals, and connect Claude to live APIs.',
     icon: <Terminal className="w-5 h-5 text-rose-400" />,
     topics: [
-      'Day 11: Claude Code Mastery — Agentic Coding from Terminal to Production',
-      'Day 12: Model Context Protocol (MCP) Architecture & Custom Server Setup',
-      'Day 13: Connecting Claude to Databases, CRMs, GitHub & Internal Tools',
-      'Day 14: Automated Testing, Refactoring & Full-Stack App Generation',
-      'Day 15: Security, Guardrails, Cost Optimization & Token Efficiency',
+      'Day 9: Claude Code Mastery — Agentic Coding from Terminal to Production',
+      'Day 10: Model Context Protocol (MCP) Architecture & Custom Server Setup',
+      'Day 11: Connecting Claude to Databases, CRMs, GitHub & Internal Tools',
+      'Day 12: Security, Guardrails, Automated Testing & Token Optimization',
     ],
   },
   {
     phase: 'Phase 04',
-    days: 'Days 16 – 20',
-    title: 'Autonomous Agents & Live Capstone Deployment',
-    subtitle: 'Ship multi-agent systems and monetize your AI engineering capabilities.',
+    days: 'Days 13 – 15',
+    title: 'Build & Deploy Your Autonomous AI Agent',
+    subtitle: 'Ship your multi-agent system and monetize your AI engineering capabilities.',
     icon: <Bot className="w-5 h-5 text-emerald-400" />,
     topics: [
-      'Day 16: Multi-Agent Orchestration — Coordinator & Specialist Subagents',
-      'Day 17: Building AI-Powered SaaS MVPs & Client Automation Systems',
-      'Day 18: Packaging, Pricing & Selling Claude Solutions to Businesses',
-      'Day 19: Live Capstone Build & Peer Architecture Review',
-      'Day 20: Graduation Showcase, Certification & Lifetime Roadmap',
+      'Day 13: Multi-Agent Orchestration — Coordinator & Specialist Subagents',
+      'Day 14: Packaging, Pricing & Deploying AI Agents for Clients & Businesses',
+      'Day 15: Live AI Agent Capstone Showcase, Review & Certification',
     ],
   },
 ];
 
 const FAQS = [
   {
-    q: 'Do I need prior coding experience to join the 20-Day Advance Live Claude Masterclass?',
-    a: 'No prior coding background is required. Days 1–10 focus on no-code/low-code prompt architecture, Claude Projects, and business automation, and Days 11–20 guide you step-by-step through Claude Code and MCP workflows from scratch.',
+    q: 'Do I need prior coding experience to join the 15-Day AI Agent & Claude Masterclass?',
+    a: 'No prior coding background is required. Days 1–8 focus on no-code/low-code prompt architecture, Claude Projects, and business automation, and Days 9–15 guide you step-by-step through Claude Code, MCP workflows, and building your AI Agent from scratch.',
   },
   {
-    q: 'What if I miss a live session during the 20 days?',
-    a: 'Every live session is recorded in HD and uploaded to your learning portal along with all prompts, Skill templates, and code repositories so you can review anytime.',
+    q: 'What if I miss a live session during the 15 days?',
+    a: 'Every live 1-hour online session is recorded in HD and uploaded to your learning portal along with all prompts, Skill templates, and code repositories so you can review anytime.',
   },
   {
     q: 'How is this different from the 10+ AI Bundle Platform Access?',
-    a: 'This 20-day program is a deep, live, cohort-based implementation intensive focused exclusively on mastering Claude, Claude Code, MCP servers, and agentic workflows. You can also get it combined with the 10+ AI Bundle and Lifetime Access inside our /community bundle.',
+    a: 'This 15-day program is a deep, live, cohort-based implementation intensive focused exclusively on building your AI Agent with Claude, Claude Code, MCP servers, and agentic workflows. You can also get it combined with the 10+ AI Bundle and Lifetime Access inside our /community bundle.',
   },
   {
     q: 'Will I receive a certificate upon completion?',
-    a: 'Yes! Completing the 20-day masterclass and capstone project earns you an official Tech Tycoon Academy Advance Claude Masterclass certificate.',
+    a: 'Yes! Completing the 15-day masterclass and capstone project earns you an official Tech Tycoon Academy Advance Claude Masterclass certificate.',
   },
 ];
 
@@ -230,11 +226,11 @@ const AdvanceClaude: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#0B0A09] text-stone-100 font-sans selection:bg-amber-500/30 selection:text-amber-200">
       <Helmet>
-        <title>Advance Live Claude Masterclass (20 Days) | Tech Tycoon Academy</title>
+        <title>Build Your AI Agent in 15 Days | Tech Tycoon Academy</title>
         <link rel="canonical" href="https://course.techtycoon.in/advance_claude" />
         <meta
           name="description"
-          content="20-Day Advance Live Claude Masterclass by Antony Praveen. Master Claude AI, Claude Code, MCP Servers, Skills & Autonomous Agents live."
+          content="Build Your AI Agent in 15 Days — Daily 1-Hour Online Live Session by Antony Praveen. Master Claude AI, Claude Code, MCP Servers, Skills & Autonomous Agents live."
         />
       </Helmet>
 
@@ -243,7 +239,7 @@ const AdvanceClaude: React.FC = () => {
         <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-3">
           <span className="inline-flex items-center gap-1.5">
             <Flame className="w-4 h-4 fill-current" />
-            NEXT 20-DAY LIVE COHORT FILLING FAST
+            NEXT 15-DAY LIVE COHORT FILLING FAST
           </span>
           <span className="bg-black/25 px-2.5 py-0.5 rounded-full font-mono text-xs">
             Closes in {mins}:{secs}
@@ -291,40 +287,80 @@ const AdvanceClaude: React.FC = () => {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-14 pb-20 px-4 sm:px-6">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-[#D97757]/15 blur-[130px] rounded-full" />
-          <div className="absolute bottom-0 right-10 w-[400px] h-[300px] bg-amber-500/10 blur-[120px] rounded-full" />
+          <motion.div
+            animate={{ y: [0, -18, 0], scale: [1, 1.06, 1], opacity: [0.45, 0.75, 0.45] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-[#D97757]/18 blur-[130px] rounded-full"
+          />
+          <motion.div
+            animate={{ y: [0, 14, 0], x: [0, -12, 0], opacity: [0.35, 0.65, 0.35] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+            className="absolute bottom-0 right-10 w-[400px] h-[300px] bg-amber-500/15 blur-[120px] rounded-full"
+          />
         </div>
 
         <div className="max-w-6xl mx-auto relative z-10 grid lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-900 border border-[#D97757]/40 text-amber-300 text-xs font-semibold uppercase tracking-wider">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={{
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.08 } },
+            }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+              }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-stone-900 border border-[#D97757]/40 text-amber-300 text-xs font-semibold uppercase tracking-wider"
+            >
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              20 Days • Daily 1-Hour Online Live Session
-            </div>
+              15 Days • Daily 1-Hour Online Live Session
+            </motion.div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white">
-              Advance Live{' '}
+            <motion.h1
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+              }}
+              className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-white"
+            >
+              Build Your AI Agent{' '}
               <span className="bg-gradient-to-r from-[#D97757] via-amber-400 to-orange-300 bg-clip-text text-transparent">
-                Claude Masterclass
+                in 15 Days
               </span>
-            </h1>
+            </motion.h1>
 
-            <p className="text-base sm:text-lg text-stone-300 leading-relaxed max-w-2xl">
-              Master <strong className="text-white">Claude AI, Claude Code, Custom Skills, MCP Servers &amp; Autonomous Agents</strong> in <strong className="text-white">20 days with a daily 1-hour online live session</strong> led by{' '}
-              <strong className="text-amber-300">Antony Praveen</strong>. Go from zero to shipping production AI workflows.
-            </p>
+            <motion.p
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+              }}
+              className="text-base sm:text-lg text-stone-300 leading-relaxed max-w-2xl"
+            >
+              Master <strong className="text-white">Claude AI, Claude Code, Custom Skills, MCP Servers &amp; Autonomous Agents</strong> in <strong className="text-white">15 days with a daily 1-hour online live session</strong> led by{' '}
+              <strong className="text-amber-300">Antony Praveen</strong>. Go from zero to shipping production AI agents.
+            </motion.p>
 
             {/* Quick Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+              }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"
+            >
               {[
-                { icon: <Calendar className="w-4 h-4 text-[#D97757]" />, label: 'Duration', val: '20 Days Live' },
+                { icon: <Calendar className="w-4 h-4 text-[#D97757]" />, label: 'Duration', val: '15 Days Live' },
                 { icon: <Clock className="w-4 h-4 text-amber-400" />, label: 'Schedule', val: 'Daily 1 Hr Online' },
                 { icon: <Code2 className="w-4 h-4 text-emerald-400" />, label: 'Focus', val: 'Skills & MCP' },
-                { icon: <Award className="w-4 h-4 text-orange-300" />, label: 'Outcome', val: 'Live Capstone' },
+                { icon: <Award className="w-4 h-4 text-orange-300" />, label: 'Outcome', val: 'Live AI Agent' },
               ].map((item) => (
                 <div
                   key={item.label}
-                  className="bg-stone-900/80 border border-stone-800 rounded-xl p-3"
+                  className="bg-stone-900/80 border border-stone-800 hover:border-[#D97757]/50 rounded-xl p-3 transition-colors"
                 >
                   <div className="flex items-center gap-1.5 text-xs text-stone-400 mb-1">
                     {item.icon}
@@ -333,34 +369,47 @@ const AdvanceClaude: React.FC = () => {
                   <div className="text-sm font-bold text-white">{item.val}</div>
                 </div>
               ))}
-            </div>
+            </motion.div>
 
             {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
-              <button
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+              }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
+            >
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
                 onClick={() => setModalOpen(true)}
                 className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 hover:from-[#c76849] hover:to-amber-500 text-white font-bold text-base shadow-xl shadow-amber-950/50 transition-all"
               >
-                Join 20-Day Masterclass — ₹20,000
+                Join 15-Day Masterclass — ₹20,000
                 <ArrowRight className="w-5 h-5" />
-              </button>
+              </motion.button>
               <Link
                 to="/community"
                 className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-700 text-stone-200 font-semibold text-sm transition-all"
               >
                 Get All 3 Programs in /community (50% Off)
               </Link>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Right Showcase Card */}
-          <div className="lg:col-span-5">
-            <div className="relative rounded-2xl bg-gradient-to-b from-stone-900 to-stone-950 border border-stone-800 p-4 shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5"
+          >
+            <div className="relative rounded-2xl bg-gradient-to-b from-stone-900 to-stone-950 border border-stone-800 hover:border-[#D97757]/50 p-4 shadow-2xl transition-colors">
               <div className="overflow-hidden rounded-xl border border-stone-800/80 mb-4">
                 <img
-                  src="/advance-claude-mastery.jpg"
-                  alt="Advance Live Claude Masterclass 20 Days"
+                  src="/ai-agent-15days-poster.jpg"
+                  alt="Build Your AI Agent in 15 Days"
                   className="w-full h-auto object-cover"
                 />
               </div>
@@ -371,12 +420,12 @@ const AdvanceClaude: React.FC = () => {
                 </div>
                 <div className="flex items-baseline gap-3">
                   <span className="text-3xl font-extrabold text-white">₹20,000</span>
-                  <span className="text-xs text-stone-400">20 Days • Daily 1-Hr Online Live</span>
+                  <span className="text-xs text-stone-400">15 Days • Daily 1-Hr Online Live</span>
                 </div>
                 <ul className="space-y-1.5 pt-2 text-xs text-stone-300">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                    20 Daily 1-Hour Online Live Sessions + Recordings
+                    15 Daily 1-Hour Online Live Sessions + Recordings
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -389,16 +438,16 @@ const AdvanceClaude: React.FC = () => {
                 </ul>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 20-Day Curriculum */}
+      {/* 15-Day Curriculum */}
       <section className="py-16 px-4 sm:px-6 border-t border-stone-800/80 bg-[#0F0E0C]">
         <div className="max-w-6xl mx-auto">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-xs font-bold uppercase tracking-widest text-[#D97757]">
-              20-Day Structured Roadmap
+              15-Day Structured Roadmap
             </span>
             <h2 className="text-2xl sm:text-4xl font-extrabold text-white mt-2">
               What You Will Master Day by Day
@@ -517,7 +566,7 @@ const AdvanceClaude: React.FC = () => {
               {
                 icon: <Award className="w-6 h-6 text-rose-400" />,
                 title: 'Verified Certification',
-                desc: 'Complete your Day 20 Capstone Project to earn your official Tech Tycoon Academy certification.',
+                desc: 'Complete your Day 15 AI Agent Capstone Project to earn your official Tech Tycoon Academy certification.',
               },
             ].map((card) => (
               <div
@@ -556,7 +605,7 @@ const AdvanceClaude: React.FC = () => {
               AI Engineer • Founder &amp; Lead Trainer at Tech Tycoon Academy
             </p>
             <p className="text-sm sm:text-base text-stone-300 leading-relaxed">
-              Antony has trained thousands of founders, working professionals, and creators across India and globally to harness practical AI systems. Over 20 live days, he breaks down complex Claude engineering into clear, repeatable workflows you can deploy immediately.
+              Antony has trained thousands of founders, working professionals, and creators across India and globally to harness practical AI systems. Over 15 live days (1 hour daily), he breaks down complex Claude engineering into clear, repeatable AI agent workflows you can deploy immediately.
             </p>
           </div>
         </div>
@@ -571,7 +620,7 @@ const AdvanceClaude: React.FC = () => {
               Best Value Upgrade
             </span>
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">
-              Want this 20-Day Claude Masterclass + 10+ AI Bundle + Lifetime Access?
+              Want this 15-Day AI Agent Masterclass + 10+ AI Bundle + Lifetime Access?
             </h3>
             <p className="text-sm text-stone-300">
               Unlock all 3 programs together on our Community Bundle page — combined value ₹1,00,000, or just{' '}
@@ -661,7 +710,7 @@ const AdvanceClaude: React.FC = () => {
                 </div>
                 <h3 className="text-xl font-bold text-white">Seat Confirmed!</h3>
                 <p className="text-sm text-stone-300">
-                  Welcome to the 20-Day Advance Live Claude Masterclass. Your Payment ID is{' '}
+                  Welcome to Build Your AI Agent in 15 Days (Advance Live Claude Masterclass). Your Payment ID is{' '}
                   <span className="font-mono text-amber-300">{paymentSuccess.paymentId}</span>.
                 </p>
                 <button
@@ -676,7 +725,7 @@ const AdvanceClaude: React.FC = () => {
               <>
                 <div className="mb-5">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#D97757]">
-                    20-Day Live Cohort
+                    15-Day Live Cohort • Daily 1-Hr Online
                   </span>
                   <h3 className="text-xl font-bold text-white mt-1">
                     Advance Live Claude Masterclass
@@ -825,7 +874,7 @@ const AdvanceClaude: React.FC = () => {
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0A09]/95 backdrop-blur-lg border-t border-stone-800 px-4 py-3 flex items-center justify-between gap-3">
         <div>
           <div className="text-[11px] text-stone-400 leading-none">
-            {appliedCoupon ? 'Coupon Applied' : '20-Day Live Cohort'}
+            {appliedCoupon ? 'Coupon Applied' : '15-Day Live Cohort'}
           </div>
           <div className="text-lg font-extrabold text-white leading-tight">
             ₹{finalPrice.toLocaleString('en-IN')}

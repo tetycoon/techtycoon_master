@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   Layers,
@@ -209,46 +210,86 @@ const Community: React.FC = () => {
       {/* Hero Section */}
       <section className="relative overflow-hidden pt-14 pb-12 px-4 sm:px-6 bg-gradient-to-b from-sky-50/90 via-white to-[#F8FAFC]">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute -top-20 left-1/4 w-[480px] h-[340px] bg-sky-200/50 blur-[110px] rounded-full" />
-          <div className="absolute top-10 right-1/4 w-[420px] h-[280px] bg-blue-200/40 blur-[110px] rounded-full" />
+          <motion.div
+            animate={{ y: [0, -16, 0], x: [0, 12, 0], opacity: [0.45, 0.75, 0.45] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute -top-20 left-1/4 w-[480px] h-[340px] bg-sky-200/60 blur-[110px] rounded-full"
+          />
+          <motion.div
+            animate={{ y: [0, 16, 0], x: [0, -14, 0], opacity: [0.35, 0.65, 0.35] }}
+            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+            className="absolute top-10 right-1/4 w-[420px] h-[280px] bg-blue-200/50 blur-[110px] rounded-full"
+          />
         </div>
 
-        <div className="max-w-4xl mx-auto text-center relative z-10 space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm text-sky-700 text-xs font-bold uppercase tracking-wider">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: 0.09 } },
+          }}
+          className="max-w-4xl mx-auto text-center relative z-10 space-y-6"
+        >
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 14 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+            }}
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm text-sky-700 text-xs font-bold uppercase tracking-wider"
+          >
             <Users className="w-3.5 h-3.5 text-sky-600" />
             Tech Tycoon Exclusive AI Community
-          </div>
+          </motion.div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#0B1B3F] leading-[1.1]">
+          <motion.h1
+            variants={{
+              hidden: { opacity: 0, y: 18 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
+            }}
+            className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#0B1B3F] leading-[1.1]"
+          >
             One Community.{' '}
             <span className="bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#0B1B3F] bg-clip-text text-transparent">
               Three Powerhouse Programs.
             </span>
-          </h1>
+          </motion.h1>
 
-          <p className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Unlock our <strong className="text-[#0B1B3F]">20-Day Advance Live Claude Masterclass</strong>,{' '}
+          <motion.p
+            variants={{
+              hidden: { opacity: 0, y: 14 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+            }}
+            className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed"
+          >
+            Unlock our <strong className="text-[#0B1B3F]">Advance Live Claude Masterclass (Build Your AI Agent in 15 Days)</strong>,{' '}
             <strong className="text-[#0B1B3F]">10+ AI Bundle Platform Access</strong>, and{' '}
             <strong className="text-[#0B1B3F]">Lifetime Access</strong> together in one complete ecosystem led by{' '}
             <strong className="text-sky-700">Antony Praveen</strong>.
-          </p>
+          </motion.p>
 
           {/* Trust Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-semibold text-slate-700">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 12 },
+              visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+            }}
+            className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-semibold text-slate-700"
+          >
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-sky-300 transition-colors">
               <Clock className="w-3.5 h-3.5 text-sky-600" />
-              20 Days Live Training
+              15 Days Live Training
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-300 transition-colors">
               <Layers className="w-3.5 h-3.5 text-blue-600" />
               10+ AI Courses Included
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
               <InfinityIcon className="w-3.5 h-3.5 text-emerald-600" />
               Lifetime Platform Access
             </span>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* 3 Cards Section */}
@@ -265,15 +306,15 @@ const Community: React.FC = () => {
                     Live Cohort
                   </span>
                   <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">
-                    20 Days
+                    15 Days
                   </span>
                 </div>
 
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B3F] leading-snug">
-                  Advance Live Claude Masterclass
+                  Build Your AI Agent in 15 Days
                 </h2>
                 <p className="text-xs font-bold text-sky-600 mt-1">
-                  20 Days • Daily 1-Hour Online Live Session
+                  Advance Live Claude • Daily 1-Hr Online Live
                 </p>
 
                 <p className="text-sm text-slate-600 mt-3 leading-relaxed">
@@ -283,7 +324,7 @@ const Community: React.FC = () => {
                 <ul className="space-y-2.5 mt-5 mb-6 text-xs sm:text-sm text-slate-700 flex-1">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                    20 Daily 1-Hour Online Live Sessions + Recordings
+                    15 Daily 1-Hour Online Live Sessions + Recordings
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
