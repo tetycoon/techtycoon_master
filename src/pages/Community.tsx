@@ -15,7 +15,6 @@ import {
   X,
   Check,
   Award,
-  Users,
   ChevronDown,
   Mail,
   Rocket,
@@ -208,7 +207,19 @@ const Community: React.FC = () => {
       </header>
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden pt-14 pb-12 px-4 sm:px-6 bg-gradient-to-b from-sky-50/90 via-white to-[#F8FAFC]">
+      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-20 px-4 sm:px-6 bg-gradient-to-b from-sky-50/80 via-white to-[#F8FAFC] border-b border-slate-200/70">
+        {/* Subtle Architectural Grid + Ambient Glows */}
+        <div
+          className="absolute inset-0 pointer-events-none opacity-[0.35]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #cbd5e1 1px, transparent 1px), linear-gradient(to bottom, #cbd5e1 1px, transparent 1px)',
+            backgroundSize: '44px 44px',
+            maskImage: 'radial-gradient(ellipse 80% 70% at 50% 35%, #000 40%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 80% 70% at 50% 35%, #000 40%, transparent 100%)',
+          }}
+        />
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
             animate={{ y: [0, -16, 0], x: [0, 12, 0], opacity: [0.45, 0.75, 0.45] }}
@@ -222,74 +233,233 @@ const Community: React.FC = () => {
           />
         </div>
 
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{
-            hidden: {},
-            visible: { transition: { staggerChildren: 0.09 } },
-          }}
-          className="max-w-4xl mx-auto text-center relative z-10 space-y-6"
-        >
+        <div className="max-w-6xl mx-auto relative z-10 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Hero Copy */}
           <motion.div
+            initial="hidden"
+            animate="visible"
             variants={{
-              hidden: { opacity: 0, y: 14 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
+              hidden: {},
+              visible: { transition: { staggerChildren: 0.08 } },
             }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm text-sky-700 text-xs font-bold uppercase tracking-wider"
+            className="lg:col-span-7 space-y-6 text-center lg:text-left"
           >
-            <Users className="w-3.5 h-3.5 text-sky-600" />
-            Tech Tycoon Exclusive AI Community
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-sky-200 shadow-sm text-sky-700 text-xs font-bold uppercase tracking-wider"
+            >
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              Tech Tycoon Exclusive AI Community
+            </motion.div>
+
+            <motion.h1
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#0B1B3F] leading-[1.08]"
+            >
+              Master AI Agents &amp; Automation{' '}
+              <span className="bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#0B1B3F] bg-clip-text text-transparent">
+                in One Unified Community.
+              </span>
+            </motion.h1>
+
+            <motion.p
+              variants={{
+                hidden: { opacity: 0, y: 14 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed"
+            >
+              Get our <strong className="text-[#0B1B3F]">15-Day Live AI Agent Masterclass</strong>,{' '}
+              <strong className="text-[#0B1B3F]">10+ AI Bundle Platform Access</strong>, and{' '}
+              <strong className="text-[#0B1B3F]">Lifetime Access</strong> together in one complete ecosystem led by{' '}
+              <strong className="text-sky-700">Antony Praveen</strong>.
+            </motion.p>
+
+            {/* Primary & Secondary Hero CTAs */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3.5 pt-1"
+            >
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#1D4ED8] hover:from-[#0369A1] hover:to-[#1E40AF] text-white font-bold text-base shadow-xl shadow-sky-500/25 transition-all"
+              >
+                Claim All-Access Bundle — {formatINR(finalPrice)}
+                <ArrowRight className="w-5 h-5" />
+              </motion.button>
+              <a
+                href="#programs"
+                className="inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-[#0B1B3F] font-bold text-sm shadow-sm transition-all"
+              >
+                Explore 3 Programs
+              </a>
+            </motion.div>
+
+            {/* 4-Metric Trust Bar */}
+            <motion.div
+              variants={{
+                hidden: { opacity: 0, y: 12 },
+                visible: {
+                  opacity: 1,
+                  y: 0,
+                  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+                },
+              }}
+              className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"
+            >
+              {[
+                { icon: <Clock className="w-4 h-4 text-sky-600" />, label: 'Live Cohort', val: '15 Days Live' },
+                { icon: <Sparkles className="w-4 h-4 text-blue-600" />, label: 'Schedule', val: '1 Hr Daily Online' },
+                { icon: <Layers className="w-4 h-4 text-indigo-600" />, label: 'Platform', val: '10+ AI Courses' },
+                { icon: <InfinityIcon className="w-4 h-4 text-emerald-600" />, label: 'Validity', val: 'Lifetime Access' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="bg-white/90 border border-slate-200/90 rounded-xl p-3 text-left shadow-sm"
+                >
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 mb-0.5">
+                    {stat.icon}
+                    <span>{stat.label}</span>
+                  </div>
+                  <div className="text-xs sm:text-sm font-extrabold text-[#0B1B3F]">{stat.val}</div>
+                </div>
+              ))}
+            </motion.div>
           </motion.div>
 
-          <motion.h1
-            variants={{
-              hidden: { opacity: 0, y: 18 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } },
-            }}
-            className="text-3xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight text-[#0B1B3F] leading-[1.1]"
-          >
-            One Community.{' '}
-            <span className="bg-gradient-to-r from-[#0284C7] via-[#2563EB] to-[#0B1B3F] bg-clip-text text-transparent">
-              Three Powerhouse Programs.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            variants={{
-              hidden: { opacity: 0, y: 14 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] } },
-            }}
-            className="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed"
-          >
-            Unlock our <strong className="text-[#0B1B3F]">Advance Live Claude Masterclass (Build Your AI Agent in 15 Days)</strong>,{' '}
-            <strong className="text-[#0B1B3F]">10+ AI Bundle Platform Access</strong>, and{' '}
-            <strong className="text-[#0B1B3F]">Lifetime Access</strong> together in one complete ecosystem led by{' '}
-            <strong className="text-sky-700">Antony Praveen</strong>.
-          </motion.p>
-
-          {/* Trust Pills */}
+          {/* Right Ecosystem Summary Card */}
           <motion.div
-            variants={{
-              hidden: { opacity: 0, y: 12 },
-              visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
-            }}
-            className="flex flex-wrap items-center justify-center gap-3 pt-1 text-xs font-semibold text-slate-700"
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5"
           >
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-sky-300 transition-colors">
-              <Clock className="w-3.5 h-3.5 text-sky-600" />
-              15 Days Live Training
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-blue-300 transition-colors">
-              <Layers className="w-3.5 h-3.5 text-blue-600" />
-              10+ AI Courses Included
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm hover:border-emerald-300 transition-colors">
-              <InfinityIcon className="w-3.5 h-3.5 text-emerald-600" />
-              Lifetime Platform Access
-            </span>
+            <div className="rounded-3xl bg-white border border-slate-200/90 shadow-2xl shadow-sky-900/10 overflow-hidden">
+              {/* Deep Navy Card Header */}
+              <div className="bg-gradient-to-r from-[#0B1B3F] to-[#132E63] px-6 py-4 text-white flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-sky-300">
+                    3-in-1 All-Access Pass
+                  </span>
+                  <h2 className="text-lg font-extrabold leading-tight">
+                    Community Ecosystem
+                  </h2>
+                </div>
+                <span className="px-3 py-1 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200 text-xs font-bold">
+                  {appliedCoupon ? '50% OFF' : '3 Programs'}
+                </span>
+              </div>
+
+              {/* 3 Stacked Items */}
+              <div className="p-5 space-y-3">
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#0B1B3F]">Build Your AI Agent in 15 Days</div>
+                      <div className="text-[11px] text-slate-500">Daily 1-Hr Online Live Session</div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-extrabold text-[#0B1B3F]">
+                      {appliedCoupon ? '₹10,000' : '₹20,000'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-50/70 border border-blue-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                      <Layers className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#0B1B3F]">10+ AI Bundle Platform</div>
+                      <div className="text-[11px] text-slate-500">10+ Full-Length AI Courses</div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-extrabold text-[#0B1B3F]">
+                      {appliedCoupon ? '₹15,000' : '₹30,000'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                      <InfinityIcon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-bold text-[#0B1B3F]">Lifetime Platform Access</div>
+                      <div className="text-[11px] text-slate-500">All Future Updates Included</div>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-sm font-extrabold text-[#0B1B3F]">
+                      {appliedCoupon ? '₹10,000' : '₹20,000'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-3 mt-1 border-t border-slate-100 flex items-center justify-between px-1">
+                  <div>
+                    <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                      Total Bundle Value
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      {appliedCoupon && (
+                        <span className="text-sm text-slate-400 line-through font-semibold">
+                          ₹70,000
+                        </span>
+                      )}
+                      <span className="text-2xl font-extrabold text-[#0B1B3F]">
+                        {formatINR(finalPrice)}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(true)}
+                    className="px-5 py-2.5 rounded-xl bg-[#0B1B3F] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-md transition-colors"
+                  >
+                    Register Now
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </motion.div>
-        </motion.div>
+        </div>
       </section>
 
       {/* 3 Cards Section */}
