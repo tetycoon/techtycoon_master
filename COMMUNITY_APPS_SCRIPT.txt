@@ -324,7 +324,7 @@ function resolveBundlePricing(data) {
   const rawCoupon = String((data && (data.coupon || data.promoCode)) || "").trim().toUpperCase();
   const requestedAmount = Number((data && (data.amount || data.final_price)) || 0);
   const productKey = String((data && (data.product || data.productKey || data.route)) || "").trim().toLowerCase();
-  const isAdvanceClaude = productKey === "advance_claude" || productKey === "/advance_claude";
+  const isAdvanceClaude = productKey === "advance_claude" || productKey === "/advance_claude" || productKey === "ai_agent" || productKey === "/ai_agent";
 
   if (isAdvanceClaude) {
     const hasCoupon = Boolean(PRICING_CONFIG.COUPONS[rawCoupon]);

@@ -342,10 +342,10 @@ const Community: React.FC = () => {
                     <span className="text-2xl font-extrabold text-[#0B1B3F]">₹20,000</span>
                   </div>
                   <Link
-                    to="/advance_claude"
+                    to="/ai_agent"
                     className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-[#0369A1] font-bold text-sm transition-colors"
                   >
-                    View /advance_claude Page
+                    View /ai_agent Page
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>

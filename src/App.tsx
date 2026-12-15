@@ -425,7 +425,9 @@ function AppContent() {
               <Route path="/community" element={<Community />} />
               <Route path="/community/*" element={<Community />} />
 
-              {/* Advance Live Claude Masterclass (20 Days) Landing Page */}
+              {/* Build Your AI Agent in 15 Days (Advance Live Claude Masterclass) */}
+              <Route path="/ai_agent" element={<AdvanceClaude />} />
+              <Route path="/ai_agent/*" element={<AdvanceClaude />} />
               <Route path="/advance_claude" element={<AdvanceClaude />} />
               <Route path="/advance_claude/*" element={<AdvanceClaude />} />
               <Route path="/advance-claude" element={<AdvanceClaude />} />
