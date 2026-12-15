@@ -24,6 +24,8 @@ import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfService from './pages/TermsOfService';
 import RefundPolicy from './pages/RefundPolicy';
 import CookiePolicy from './pages/CookiePolicy';
+import Community from './pages/Community';
+import AdvanceClaude from './pages/AdvanceClaude';
 
 // Page transition variants
 const pageVariants = {
@@ -137,8 +139,6 @@ const NewsletterLazy = lazy(() => import('./pages/Newsletter'));
 const ProfileLazy = lazy(() => import('./pages/Profile'));
 const ContactLazy = lazy(() => import('./pages/Contact'));
 const AiVideoGenerationLazy = lazy(() => import('./pages/AiVideoGenerationMasterclass'));
-const CommunityLazy = lazy(() => import('./pages/Community'));
-const AdvanceClaudeLazy = lazy(() => import('./pages/AdvanceClaude'));
 
 // Custom component to conditionally render WhatsAppButton
 const ConditionalWhatsAppButton = () => {
@@ -422,13 +422,13 @@ function AppContent() {
               <Route path="/claude-resources/*" element={<ClaudeResourcesRedirect />} />
 
               {/* Community 3-in-1 Bundle Landing Page */}
-              <Route path="/community" element={<CommunityLazy />} />
-              <Route path="/community/*" element={<CommunityLazy />} />
+              <Route path="/community" element={<Community />} />
+              <Route path="/community/*" element={<Community />} />
 
               {/* Advance Live Claude Masterclass (20 Days) Landing Page */}
-              <Route path="/advance_claude" element={<AdvanceClaudeLazy />} />
-              <Route path="/advance_claude/*" element={<AdvanceClaudeLazy />} />
-              <Route path="/advance-claude" element={<AdvanceClaudeLazy />} />
+              <Route path="/advance_claude" element={<AdvanceClaude />} />
+              <Route path="/advance_claude/*" element={<AdvanceClaude />} />
+              <Route path="/advance-claude" element={<AdvanceClaude />} />
 
               {/* Catch-all 404 route */}
               <Route path="*" element={
