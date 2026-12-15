@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -924,10 +925,19 @@ const Community: React.FC = () => {
         </div>
       </footer>
 
-      {/* Compact Single-Screen Register Now Popup (Non-Scrollable) */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1B3F]/65 backdrop-blur-sm">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-5 shadow-2xl">
+      {/* Compact Single-Screen Register Now Popup (Portal to document.body, Non-Scrollable) */}
+      {modalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-[#0B1B3F]/70 backdrop-blur-sm"
+              onClick={() => {
+                setModalOpen(false);
+                setPaymentSuccess(null);
+              }}
+            />
+            <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-5 shadow-2xl">
             <button
               type="button"
               onClick={() => {
@@ -1107,7 +1117,8 @@ const Community: React.FC = () => {
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Mobile Sticky CTA Bar */}
