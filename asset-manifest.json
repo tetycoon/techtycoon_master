@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.30c5a1b3.css",
-    "main.js": "/static/js/main.8550f4d7.js",
+    "main.css": "/static/css/main.4ff71757.css",
+    "main.js": "/static/js/main.e2fa3565.js",
     "static/js/261.0975fafd.chunk.js": "/static/js/261.0975fafd.chunk.js",
     "static/js/968.1ea094e9.chunk.js": "/static/js/968.1ea094e9.chunk.js",
     "static/js/107.a399e31f.chunk.js": "/static/js/107.a399e31f.chunk.js",
@@ -94,8 +94,8 @@
     "static/media/logo.png": "/static/media/logo.bf864676212acd78ec6a.png",
     "static/media/whatsappmark.jpeg": "/static/media/whatsappmark.61f53079540627088b2b.jpeg",
     "index.html": "/index.html",
-    "main.30c5a1b3.css.map": "/static/css/main.30c5a1b3.css.map",
-    "main.8550f4d7.js.map": "/static/js/main.8550f4d7.js.map",
+    "main.4ff71757.css.map": "/static/css/main.4ff71757.css.map",
+    "main.e2fa3565.js.map": "/static/js/main.e2fa3565.js.map",
     "261.0975fafd.chunk.js.map": "/static/js/261.0975fafd.chunk.js.map",
     "968.1ea094e9.chunk.js.map": "/static/js/968.1ea094e9.chunk.js.map",
     "107.a399e31f.chunk.js.map": "/static/js/107.a399e31f.chunk.js.map",
@@ -113,7 +113,7 @@
     "574.5c23f24c.chunk.js.map": "/static/js/574.5c23f24c.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.30c5a1b3.css",
-    "static/js/main.8550f4d7.js"
+    "static/css/main.4ff71757.css",
+    "static/js/main.e2fa3565.js"
   ]
 }
