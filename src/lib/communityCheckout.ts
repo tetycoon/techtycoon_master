@@ -10,7 +10,7 @@ export interface CommunityCheckoutParams {
   countryCode: string;
   phoneDigits: string;
   product: 'community' | 'advance_claude';
-  route: '/community' | '/advance_claude' | '/ai_agent';
+  route: '/community' | '/advance_claude' | '/ai_agent' | '/build_agent';
   description: string;
   couponCode?: string | null;
   amount: number;

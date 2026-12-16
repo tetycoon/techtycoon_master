@@ -201,7 +201,7 @@ const AdvanceClaude: React.FC = () => {
       countryCode,
       phoneDigits: cleanPhone,
       product: 'advance_claude',
-      route: '/ai_agent',
+      route: '/build_agent',
       description: appliedCoupon
         ? `Advance Live Claude Masterclass (20 Days - ${appliedCoupon})`
         : 'Advance Live Claude Masterclass (20 Days)',
@@ -227,7 +227,7 @@ const AdvanceClaude: React.FC = () => {
     <div className="min-h-screen bg-[#0B0A09] text-stone-100 font-sans selection:bg-amber-500/30 selection:text-amber-200">
       <Helmet>
         <title>Build Your AI Agent in 15 Days | Tech Tycoon Academy</title>
-        <link rel="canonical" href="https://course.techtycoon.in/ai_agent" />
+        <link rel="canonical" href="https://course.techtycoon.in/build_agent" />
         <meta
           name="description"
           content="Build Your AI Agent in 15 Days — Daily 1-Hour Online Live Session by Antony Praveen. Master Claude AI, Claude Code, MCP Servers, Skills & Autonomous Agents live."

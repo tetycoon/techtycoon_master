@@ -426,6 +426,8 @@ function AppContent() {
               <Route path="/community/*" element={<Community />} />
 
               {/* Build Your AI Agent in 15 Days (Advance Live Claude Masterclass) */}
+              <Route path="/build_agent" element={<AdvanceClaude />} />
+              <Route path="/build_agent/*" element={<AdvanceClaude />} />
               <Route path="/ai_agent" element={<AdvanceClaude />} />
               <Route path="/ai_agent/*" element={<AdvanceClaude />} />
               <Route path="/advance_claude" element={<AdvanceClaude />} />
