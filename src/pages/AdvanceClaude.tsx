@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -687,189 +688,199 @@ const AdvanceClaude: React.FC = () => {
         </div>
       </footer>
 
-      {/* Enrollment Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-          <div className="relative w-full max-w-md rounded-2xl bg-stone-900 border border-stone-700 p-6 shadow-2xl">
-            <button
-              type="button"
+      {/* Compact Single-Screen Enrollment Modal (Portal to document.body, Non-Scrollable) */}
+      {modalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
               onClick={() => {
                 setModalOpen(false);
                 setPaymentSuccess(null);
               }}
-              aria-label="Close modal"
-              className="absolute top-4 right-4 text-stone-400 hover:text-white"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            />
+            <div className="relative z-10 w-full max-w-lg rounded-2xl bg-stone-900 border border-stone-700 p-5 shadow-2xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setModalOpen(false);
+                  setPaymentSuccess(null);
+                }}
+                aria-label="Close modal"
+                className="absolute top-3.5 right-3.5 text-stone-400 hover:text-white"
+              >
+                <X className="w-5 h-5" />
+              </button>
 
-            {paymentSuccess ? (
-              <div className="text-center py-6 space-y-4">
-                <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-400" />
-                </div>
-                <h3 className="text-xl font-bold text-white">Seat Confirmed!</h3>
-                <p className="text-sm text-stone-300">
-                  Welcome to Build Your AI Agent in 15 Days (Advance Live Claude Masterclass). Your Payment ID is{' '}
-                  <span className="font-mono text-amber-300">{paymentSuccess.paymentId}</span>.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="w-full py-3 rounded-xl bg-[#D97757] text-white font-semibold text-sm"
-                >
-                  Done
-                </button>
-              </div>
-            ) : (
-              <>
-                <div className="mb-5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#D97757]">
-                    15-Day Live Cohort • Daily 1-Hr Online
-                  </span>
-                  <h3 className="text-xl font-bold text-white mt-1">
-                    Advance Live Claude Masterclass
-                  </h3>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Program Fee:{' '}
-                    {appliedCoupon && (
-                      <span className="line-through text-stone-500 mr-1.5">₹20,000</span>
-                    )}
-                    <strong className="text-white">₹{finalPrice.toLocaleString('en-IN')}</strong>
-                    {appliedCoupon && (
-                      <span className="text-emerald-400 font-semibold ml-1.5">
-                        ({appliedCoupon} applied)
-                      </span>
-                    )}
+              {paymentSuccess ? (
+                <div className="text-center py-5 space-y-3">
+                  <div className="w-12 h-12 mx-auto rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center">
+                    <CheckCircle2 className="w-7 h-7 text-emerald-400" />
+                  </div>
+                  <h3 className="text-lg font-bold text-white">Seat Confirmed!</h3>
+                  <p className="text-sm text-stone-300">
+                    Welcome to Build Your AI Agent in 15 Days (Advance Live Claude Masterclass). Your Payment ID is{' '}
+                    <span className="font-mono text-amber-300">{paymentSuccess.paymentId}</span>.
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(false)}
+                    className="w-full py-2.5 rounded-xl bg-[#D97757] text-white font-semibold text-sm"
+                  >
+                    Done
+                  </button>
                 </div>
+              ) : (
+                <>
+                  <div className="mb-3 pb-2.5 border-b border-stone-800 pr-6">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#D97757]">
+                        15-Day Live Cohort • Daily 1-Hr Online
+                      </span>
+                      <div className="text-right">
+                        {appliedCoupon && (
+                          <span className="line-through text-stone-500 text-xs mr-1.5">₹20,000</span>
+                        )}
+                        <strong className="text-white text-base">
+                          ₹{finalPrice.toLocaleString('en-IN')}
+                        </strong>
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-bold text-white">Build Your AI Agent in 15 Days</h3>
+                  </div>
 
-                <form onSubmit={handleEnrollSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium text-stone-300 mb-1">
-                      Have a Coupon Code?
-                    </label>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={couponInput}
-                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            applyCouponCode(couponInput);
-                          }
-                        }}
-                        placeholder="Enter coupon code"
-                        className="flex-1 px-3.5 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#D97757]"
-                      />
-                      {appliedCoupon ? (
-                        <button
-                          type="button"
-                          onClick={removeCoupon}
-                          className="px-3.5 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold"
+                  <form onSubmit={handleEnrollSubmit} className="space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium text-stone-300 mb-1">
+                          Full Name
+                        </label>
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder="Your full name"
+                          className="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium text-stone-300 mb-1">
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="w-full px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-stone-300 mb-1">
+                        WhatsApp / Phone Number
+                      </label>
+                      <div className="flex gap-2">
+                        <select
+                          value={countryCode}
+                          onChange={(e) => setCountryCode(e.target.value)}
+                          className="w-28 px-2 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-xs focus:outline-none focus:border-[#D97757]"
                         >
-                          Remove
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => applyCouponCode(couponInput)}
-                          className="px-4 py-2 rounded-xl bg-[#D97757] hover:bg-[#c56647] text-white text-xs font-bold"
+                          {countryCodes.map((c) => (
+                            <option key={`${c.code}-${c.name}`} value={c.code}>
+                              {c.code} ({c.name.slice(0, 12)})
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="98765 43210"
+                          className="flex-1 px-3 py-2 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-stone-300 mb-1">
+                        Coupon Code (Optional)
+                      </label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              applyCouponCode(couponInput);
+                            }
+                          }}
+                          placeholder="Enter coupon code"
+                          className="flex-1 px-3 py-1.5 rounded-xl bg-stone-950 border border-stone-700 text-white text-xs font-mono uppercase placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#D97757]"
+                        />
+                        {appliedCoupon ? (
+                          <button
+                            type="button"
+                            onClick={removeCoupon}
+                            className="px-3 py-1.5 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold"
+                          >
+                            Remove
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => applyCouponCode(couponInput)}
+                            className="px-4 py-1.5 rounded-xl bg-[#D97757] hover:bg-[#c56647] text-white text-xs font-bold"
+                          >
+                            Apply
+                          </button>
+                        )}
+                      </div>
+                      {couponFeedback && (
+                        <p
+                          className={`text-[11px] mt-1 font-medium ${
+                            couponFeedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
+                          }`}
                         >
-                          Apply
-                        </button>
+                          {couponFeedback.text}
+                        </p>
                       )}
                     </div>
-                    {couponFeedback && (
-                      <p
-                        className={`text-xs mt-1 font-medium ${
-                          couponFeedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
-                        }`}
-                      >
-                        {couponFeedback.text}
-                      </p>
+
+                    {formError && (
+                      <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300">
+                        {formError}
+                      </div>
                     )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-stone-300 mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your full name"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-stone-300 mb-1">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-stone-300 mb-1">
-                      WhatsApp / Phone Number
-                    </label>
-                    <div className="flex gap-2">
-                      <select
-                        value={countryCode}
-                        onChange={(e) => setCountryCode(e.target.value)}
-                        className="w-28 px-2 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-white text-xs focus:outline-none focus:border-[#D97757]"
-                      >
-                        {countryCodes.map((c) => (
-                          <option key={`${c.code}-${c.name}`} value={c.code}>
-                            {c.code} ({c.name.slice(0, 12)})
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="98765 43210"
-                        className="flex-1 px-3.5 py-2.5 rounded-xl bg-stone-950 border border-stone-700 text-white text-sm focus:outline-none focus:border-[#D97757]"
-                        required
-                      />
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 hover:from-[#c56647] hover:to-amber-500 text-white font-bold text-sm transition-all disabled:opacity-60"
+                    >
+                      {submitting
+                        ? 'Opening Checkout...'
+                        : `Proceed to Pay ₹${finalPrice.toLocaleString('en-IN')}`}
+                    </button>
+
+                    <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
+                      <Lock className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>100% Secure Razorpay Checkout • Instant Confirmation</span>
                     </div>
-                  </div>
-
-                  {formError && (
-                    <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300">
-                      {formError}
-                    </div>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D97757] to-amber-600 hover:from-[#c56647] hover:to-amber-500 text-white font-bold text-sm transition-all disabled:opacity-60"
-                  >
-                    {submitting
-                      ? 'Opening Checkout...'
-                      : `Proceed to Pay ₹${finalPrice.toLocaleString('en-IN')}`}
-                  </button>
-
-                  <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-400">
-                    <Lock className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>100% Secure Razorpay Checkout • Instant Confirmation</span>
-                  </div>
-                </form>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+                  </form>
+                </>
+              )}
+            </div>
+          </div>,
+          document.body
+        )}
       {/* Mobile Sticky CTA Bar */}
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0B0A09]/95 backdrop-blur-lg border-t border-stone-800 px-4 py-3 flex items-center justify-between gap-3">
         <div>
