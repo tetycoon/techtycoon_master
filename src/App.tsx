@@ -172,6 +172,30 @@ const ClaudeResourcesRedirect = () => {
   );
 };
 
+// Component to handle /ai-cybersecurity route redirect to standalone landing page
+const AiCybersecurityRedirect = () => {
+  useEffect(() => {
+    window.location.replace('/ai-cybersecurity/index.html');
+  }, []);
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-white text-slate-900">
+      <p className="font-medium text-lg">Loading AI Cyber Security...</p>
+    </div>
+  );
+};
+
+// Component to handle /ai_vision_board route redirect to standalone landing page
+const AiVisionBoardRedirect = () => {
+  useEffect(() => {
+    window.location.replace('/ai_vision_board/index.html');
+  }, []);
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-white text-slate-900">
+      <p className="font-medium text-lg">Loading AI Vision Board 2027...</p>
+    </div>
+  );
+};
+
 // Main App wrapper that handles all routes
 function AppContent() {
   const { resolvedTheme } = useTheme();
@@ -420,6 +444,18 @@ function AppContent() {
               <Route path="/claude_resources/*" element={<ClaudeResourcesRedirect />} />
               <Route path="/claude-resources" element={<ClaudeResourcesRedirect />} />
               <Route path="/claude-resources/*" element={<ClaudeResourcesRedirect />} />
+
+              {/* AI Cyber Security Landing Page */}
+              <Route path="/ai-cybersecurity" element={<AiCybersecurityRedirect />} />
+              <Route path="/ai-cybersecurity/*" element={<AiCybersecurityRedirect />} />
+              <Route path="/ai_cybersecurity" element={<AiCybersecurityRedirect />} />
+              <Route path="/ai_cybersecurity/*" element={<AiCybersecurityRedirect />} />
+
+              {/* AI Vision Board 2027 Landing Page */}
+              <Route path="/ai_vision_board" element={<AiVisionBoardRedirect />} />
+              <Route path="/ai_vision_board/*" element={<AiVisionBoardRedirect />} />
+              <Route path="/ai-vision-board" element={<AiVisionBoardRedirect />} />
+              <Route path="/ai-vision-board/*" element={<AiVisionBoardRedirect />} />
 
               {/* Community 3-in-1 Bundle Landing Page */}
               <Route path="/community" element={<Community />} />

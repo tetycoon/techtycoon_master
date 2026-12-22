@@ -6,12 +6,20 @@
  *   2. "ai_working_professional" <- /working-professionals & AI for Working Professionals
  *   3. "ai_student"              <- /ai-student & AI for Students
  *   4. "ai_teacher"              <- /ai_teacher & AI for Teachers
+ *   5. "ai_agent"                <- /ai-agent & Build Your First AI Agent
+ *   6. "AI-CYBERSECURITY"        <- /ai-cybersecurity & AI Cyber Security
+ *   7. "Register-Form"           <- /register_form & Unified Registration Form
+ *   8. "Vision Board 2027"       <- /ai_vision_board & AI Vision Board 2027
  */
 
 const SHEET_NAME_REG = "ai-business";
 const SHEET_NAME_AI_STUDENT = "ai_student";
 const SHEET_NAME_AI_WORKING_PROF = "ai_working_professional";
 const SHEET_NAME_AI_TEACHER = "ai_teacher";
+const SHEET_NAME_AI_AGENT = "ai_agent";
+const SHEET_NAME_AI_CYBERSECURITY = "AI-CYBERSECURITY";
+const SHEET_NAME_VISION_BOARD = "Vision Board 2027";
+const SHEET_NAME_REGISTER_FORM = "Register-Form";
 const SHEET_NAME_LOGS = "Logs";
 const SHEET_NAME_LANDING_LEADS = "Landing_Leads";
 const REG_SHEET_DEFAULT_HEADERS = [
@@ -225,6 +233,9 @@ const WHATSAPP_CONFIG = {
   WA_GROUP_LINK_PROFESSIONALS: "https://chat.whatsapp.com/CWsR7KiGTxfKWB54Vb2K3N", // 2. AI Working Professional
   WA_GROUP_LINK_STUDENTS: "https://chat.whatsapp.com/HPqr7vLS3Ot2XckWiRtk6k", // 3. AI Student
   WA_GROUP_LINK_TEACHERS: "https://chat.whatsapp.com/J7BBjnVq5ZZLFfQo1UCbsS", // 4. AI-Teacher
+  WA_GROUP_LINK_AI_AGENT: "https://chat.whatsapp.com/G4HL4rpiKCgDvXgNn2gWXx", // 5. AI-Agent Batch-101 (/ai-agent)
+  WA_GROUP_LINK_CYBERSECURITY: "https://chat.whatsapp.com/F24zl5bKzSnJklHj8KDdAr", // 6. AI Cyber Security (/ai-cybersecurity)
+  WA_GROUP_LINK_VISION_BOARD: getOptionalScriptSecret("WA_GROUP_LINK_VISION_BOARD") || "https://chat.whatsapp.com/C2D275o4Bkm0oyaccyR73J", // 8. Vision Board 2027 (/ai_vision_board)
   WA_GROUP_LINK_CLAUDE_ONLINE: "https://chat.whatsapp.com/GgMP8b9Z5HIKn5duwqgnwU", // Claude Online Group
   WA_GROUP_LINK_CLAUDE_OFFLINE: "https://chat.whatsapp.com/DMp2tRRhjwN1fziYujeQhb", // Claude Offline Group
   POSTER_URL: "https://course.techtycoon.in/images/AI_Secrets_Revealed_Banner.png",
@@ -232,6 +243,57 @@ const WHATSAPP_CONFIG = {
   POSTER_URL_FILMMAKING: getOptionalScriptSecret("POSTER_URL_FILMMAKING") || "",
   AI_FILMMAKING_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbzycz3SBGah4HEEMlCKGOBcU5wBg8zoY3QJFVO_1YwnPAFREa5zgogQqKo8JXMlTM4LBw/exec"
 };
+
+const DEFAULT_FILMMAKING_WA_LINK = "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh";
+const AI_FILMMAKING_BATCH_LINKS = {
+  102: "https://chat.whatsapp.com/Cea4hy25YmYKy8jEU2aovh",
+  103: "https://chat.whatsapp.com/IAK1ChP77r94gLpKTv4LOG",
+  104: "https://chat.whatsapp.com/LQ5FsQwWGWrCgvQMsgz6ee",
+  105: "https://chat.whatsapp.com/Gf5N790qqWh7Pb0a1NcDAv",
+  106: "https://chat.whatsapp.com/Hkb7oc93KNDL1Z2FOrfCis",
+  107: "https://chat.whatsapp.com/DZHqmLi1Ms3GPp08WMrdd1",
+  108: "https://chat.whatsapp.com/J3cLoTEYAvM2SADvYW8UmR",
+  109: "https://chat.whatsapp.com/CyWWKB4Ab472QcZirWqI2U",
+  110: "https://chat.whatsapp.com/JvROoRHWbFVKpH5kusWGnb",
+  111: "https://chat.whatsapp.com/GSYqsDJ4rs8FaypyTBYydR",
+  112: "https://chat.whatsapp.com/ImBy1oU7vrJ9XtTN5Of35K"
+};
+const SKIPPED_FILMMAKING_SUNDAYS_MS = [Date.UTC(2026, 11, 27)]; // Dec 27, 2026 skipped -> Jan 3, 2027
+
+function getUpcomingFilmmakingWebinarTime() {
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const nowIst = new Date(Date.now() + istOffsetMs);
+  const day = nowIst.getUTCDay();
+  const hour = nowIst.getUTCHours();
+  let daysUntilSun = (7 - day) % 7;
+  if (day === 0 && hour >= 9) daysUntilSun = 7;
+  let targetUtcMidnight = Date.UTC(nowIst.getUTCFullYear(), nowIst.getUTCMonth(), nowIst.getUTCDate() + daysUntilSun);
+  while (SKIPPED_FILMMAKING_SUNDAYS_MS.indexOf(targetUtcMidnight) !== -1) {
+    targetUtcMidnight += 7 * 24 * 60 * 60 * 1000;
+  }
+  return new Date(targetUtcMidnight + 10 * 60 * 60 * 1000 - istOffsetMs);
+}
+
+function getActiveFilmmakingBatchNumber(targetDate) {
+  const anchorMs = Date.UTC(2026, 11, 20);
+  const istOffsetMs = 5.5 * 60 * 60 * 1000;
+  const targetIst = new Date(targetDate.getTime() + istOffsetMs);
+  const targetUtcMidnight = Date.UTC(targetIst.getUTCFullYear(), targetIst.getUTCMonth(), targetIst.getUTCDate());
+  let skippedCount = 0;
+  for (let i = 0; i < SKIPPED_FILMMAKING_SUNDAYS_MS.length; i++) {
+    if (targetUtcMidnight > SKIPPED_FILMMAKING_SUNDAYS_MS[i]) skippedCount++;
+  }
+  const weeksDiff = Math.round((targetUtcMidnight - anchorMs) / (7 * 24 * 60 * 60 * 1000)) - skippedCount;
+  return 102 + weeksDiff;
+}
+
+function getActiveFilmmakingWhatsAppLink() {
+  const sessionDate = getUpcomingFilmmakingWebinarTime();
+  const batchNum = getActiveFilmmakingBatchNumber(sessionDate);
+  const batchLink = (AI_FILMMAKING_BATCH_LINKS[batchNum] || "").trim();
+  if (batchLink) return batchLink;
+  return DEFAULT_FILMMAKING_WA_LINK || WHATSAPP_CONFIG.WA_GROUP_LINK_FILMMAKING;
+}
 
 const TRIGGER_MESSAGE = "HI I am completed registration of AI Secret Reveals";
 
@@ -344,9 +406,16 @@ function doGet(e) {
   
   if (params.action === 'whatsapp') {
     markWhatsappClicked(params.orderId);
-    const isOffline = params.mode === 'offline';
+    const trackParam = String(params.track || "").toLowerCase();
     const msgText = "HI I am completed registration of AI Secret Reveals" + (params.orderId ? " (" + params.orderId + ")" : "");
-    const waChatLink = `https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}?text=${encodeURIComponent(msgText)}`;
+    let waChatLink = `https://wa.me/${WHATSAPP_CONFIG.PHONE_NUMBER}?text=${encodeURIComponent(msgText)}`;
+    if (trackParam === 'ai_cybersecurity') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY;
+    else if (trackParam === 'ai_vision_board' || trackParam === 'vision_board') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_VISION_BOARD;
+    else if (trackParam === 'ai_business') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS;
+    else if (trackParam === 'ai_working_professional') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_PROFESSIONALS;
+    else if (trackParam === 'ai_student') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_STUDENTS;
+    else if (trackParam === 'ai_agent') waChatLink = WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT;
+    else if (trackParam === 'ai_filmmaking') waChatLink = getActiveFilmmakingWhatsAppLink();
     const html = `<html><body style="font-family:sans-serif;text-align:center;padding-top:50px;background:#030712;color:white;">
       <h2>Redirecting to WhatsApp...</h2>
       <script>window.top.location.href="${waChatLink}";</script>
@@ -372,6 +441,18 @@ function doGet(e) {
     } else if (requestedTab === SHEET_NAME_AI_STUDENT) {
       const sSheet = ss.getSheetByName(SHEET_NAME_AI_STUDENT);
       targetSheets = sSheet ? [sSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_AGENT) {
+      const aSheet = ss.getSheetByName(SHEET_NAME_AI_AGENT);
+      targetSheets = aSheet ? [aSheet] : [];
+    } else if (requestedTab === SHEET_NAME_AI_CYBERSECURITY) {
+      const cSheet = ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY);
+      targetSheets = cSheet ? [cSheet] : [];
+    } else if (requestedTab === SHEET_NAME_VISION_BOARD) {
+      const vbSheet = ss.getSheetByName(SHEET_NAME_VISION_BOARD);
+      targetSheets = vbSheet ? [vbSheet] : [];
+    } else if (requestedTab === SHEET_NAME_REGISTER_FORM) {
+      const rfSheet = ss.getSheetByName(SHEET_NAME_REGISTER_FORM);
+      targetSheets = rfSheet ? [rfSheet] : [];
     } else if (requestedTab === SHEET_NAME_REG || requestedTab === "Sheet1") {
       const bSheet = getPrimaryBusinessSheet(ss);
       targetSheets = bSheet ? [bSheet] : [];
@@ -699,7 +780,274 @@ function getOrCreateAiWorkingProfSheet(ss) {
   return sheet;
 }
 
+function isAiAgentRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const sheetTab = String((data && data.sheetTab) || "").trim().toLowerCase();
+  if (sheetTab === "ai_agent" || sheetTab === "ai-agent") {
+    return true;
+  }
+
+  const trackId = String(
+    (data && (data.trackId || data.track_id || data.category)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_agent" ||
+    trackId === "ai-agent" ||
+    trackId === "agent"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.source)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  const pagePath = pageUrl.split("?")[0].split("#")[0];
+  if (pagePath.indexOf("/ai-agent") !== -1 || pagePath.indexOf("/ai_agent") !== -1) {
+    return true;
+  }
+
+  const combined = [
+    data && data.userType,
+    data && data.track,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    notes.batch,
+    paymentEntity && paymentEntity.description
+  ].join(" | ").toLowerCase();
+
+  if (
+    combined.indexOf("build your first ai agent") !== -1 ||
+    combined.indexOf("ai_agent") !== -1 ||
+    combined.indexOf("ai-agent") !== -1
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+function getOrCreateAiAgentSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_AGENT) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_AGENT);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function isAiCybersecurityRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_cybersecurity" ||
+    trackId === "ai-cybersecurity" ||
+    trackId === "cybersecurity"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/ai-cybersecurity") !== -1 || pageUrl.indexOf("/ai_cybersecurity") !== -1) {
+    return true;
+  }
+
+  const text = [
+    data && data.userType,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    paymentEntity && paymentEntity.description
+  ].join(" ").toLowerCase();
+
+  return text.indexOf("cybersecurity") !== -1 || text.indexOf("cyber security") !== -1;
+}
+
+function getOrCreateAiCybersecuritySheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_AI_CYBERSECURITY);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function isAiVisionBoardRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+
+  if (
+    trackId === "ai_vision_board" ||
+    trackId === "ai-vision-board" ||
+    trackId === "vision_board" ||
+    trackId === "vision-board"
+  ) {
+    return true;
+  }
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/ai_vision_board") !== -1 || pageUrl.indexOf("/ai-vision-board") !== -1) {
+    return true;
+  }
+
+  const text = [
+    data && data.userType,
+    data && data.course,
+    data && data.batch,
+    notes.track,
+    notes.course,
+    paymentEntity && paymentEntity.description
+  ].join(" ").toLowerCase();
+
+  return text.indexOf("vision board") !== -1;
+}
+
+function getOrCreateVisionBoardSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_VISION_BOARD) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_VISION_BOARD);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
+function isRegisterFormRegistration(data, paymentEntity) {
+  const notes = (paymentEntity && paymentEntity.notes) || (data && data.notes) || {};
+  const trackId = String(
+    (data && (data.trackId || data.track_id)) ||
+    notes.trackId || notes.track_id || ""
+  ).trim().toLowerCase();
+  if (trackId === "register_form" || trackId === "register-form") return true;
+
+  const pageUrl = String(
+    (data && (data.pageUrl || data.page_url || data.page)) ||
+    notes.page_url || notes.pageUrl || ""
+  ).trim().toLowerCase();
+  if (pageUrl.indexOf("/register_form") !== -1 || pageUrl.indexOf("/register-form") !== -1) return true;
+
+  return Boolean(data && data.category && Array.isArray(data.courses));
+}
+
+function resolveRegisterFormCommunities(category, courses) {
+  const communities = [];
+  const cat = String(category || "").trim().toLowerCase();
+  if (cat === "entrepreneur" || cat === "business owner") {
+    communities.push({ key: "ai_business", name: "AI for Business", link: WHATSAPP_CONFIG.WA_GROUP_LINK_BUSINESS });
+  } else if (cat === "working professional") {
+    communities.push({ key: "ai_working_professional", name: "AI Working Professional", link: WHATSAPP_CONFIG.WA_GROUP_LINK_PROFESSIONALS });
+  } else if (cat === "student") {
+    communities.push({ key: "ai_student", name: "AI Student", link: WHATSAPP_CONFIG.WA_GROUP_LINK_STUDENTS });
+  }
+
+  const list = Array.isArray(courses) ? courses : [];
+  const seen = {};
+  for (let i = 0; i < list.length; i++) {
+    const c = String(list[i] || "").trim().toLowerCase();
+    if (!c || seen[c]) continue;
+    seen[c] = true;
+    if (c === "ai filmmaking") {
+      communities.push({ key: "ai_filmmaking", name: "AI Filmmaking", link: getActiveFilmmakingWhatsAppLink() });
+    } else if (c === "ai agent") {
+      communities.push({ key: "ai_agent", name: "AI Agent", link: WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT });
+    } else if (c === "ai cyber security" || c === "ai cybersecurity") {
+      communities.push({ key: "ai_cybersecurity", name: "AI Cyber Security", link: WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY });
+    }
+  }
+  return communities;
+}
+
+function calculateRegisterFormAmount(data) {
+  const email = (data.email || "").toString().toLowerCase().trim();
+  if (TEST_EMAILS.indexOf(email) !== -1 && Number(data.amount) === 1) return 1;
+  const cat = String(data.category || "").trim().toLowerCase();
+  let total = (cat && cat !== "general") ? 99 : 0;
+  const list = Array.isArray(data.courses) ? data.courses : [];
+  const validCourses = ["ai filmmaking", "ai agent", "ai cyber security", "ai cybersecurity"];
+  const seen = {};
+  for (let i = 0; i < list.length; i++) {
+    const c = String(list[i] || "").trim().toLowerCase();
+    if (validCourses.indexOf(c) !== -1 && !seen[c]) {
+      seen[c] = true;
+      total += 99;
+    }
+  }
+  if (data.toolkit === true || String(data.hasPdfMaterial || "").toUpperCase() === "YES") {
+    total += 400;
+  }
+  if (data.filmmakingToolkit === true && seen["ai filmmaking"]) {
+    total += 400;
+  }
+  return total > 0 ? total : 99;
+}
+
+function getOrCreateRegisterFormSheet(ss) {
+  if (!ss) return null;
+  let sheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_REGISTER_FORM) : null;
+  if (!sheet && typeof ss.insertSheet === "function") {
+    sheet = ss.insertSheet(SHEET_NAME_REGISTER_FORM);
+  }
+  if (sheet && typeof sheet.getLastRow === "function" && sheet.getLastRow() === 0 && typeof sheet.appendRow === "function") {
+    sheet.appendRow(REG_SHEET_DEFAULT_HEADERS);
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(1);
+    }
+  }
+  return sheet;
+}
+
 function getRegistrationTargetSheet(ss, data, paymentEntity) {
+  if (isRegisterFormRegistration(data, paymentEntity)) {
+    const rfSheet = getOrCreateRegisterFormSheet(ss);
+    if (rfSheet) return rfSheet;
+  }
+  if (isAiCybersecurityRegistration(data, paymentEntity)) {
+    const cyberSheet = getOrCreateAiCybersecuritySheet(ss);
+    if (cyberSheet) return cyberSheet;
+  }
+  if (isAiVisionBoardRegistration(data, paymentEntity)) {
+    const vbSheet = getOrCreateVisionBoardSheet(ss);
+    if (vbSheet) return vbSheet;
+  }
+  if (isAiAgentRegistration(data, paymentEntity)) {
+    const agentSheet = getOrCreateAiAgentSheet(ss);
+    if (agentSheet) return agentSheet;
+  }
   if (isAiTeacherRegistration(data, paymentEntity)) {
     const teacherSheet = getOrCreateAiTeacherSheet(ss);
     if (teacherSheet) return teacherSheet;
@@ -721,15 +1069,27 @@ function getAllRegistrationSheets(ss, preferTab) {
   const studentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_STUDENT) : null;
   const teacherSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_TEACHER) : null;
   const wpSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_WORKING_PROF) : null;
+  const agentSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_AGENT) : null;
+  const cyberSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_AI_CYBERSECURITY) : null;
+  const vbSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_VISION_BOARD) : null;
+  const regFormSheet = typeof ss.getSheetByName === "function" ? ss.getSheetByName(SHEET_NAME_REGISTER_FORM) : null;
   let ordered;
   if (preferTab === true || preferTab === SHEET_NAME_AI_TEACHER) {
-    ordered = [teacherSheet, studentSheet, wpSheet, mainSheet];
+    ordered = [teacherSheet, studentSheet, wpSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_STUDENT) {
-    ordered = [studentSheet, teacherSheet, wpSheet, mainSheet];
+    ordered = [studentSheet, teacherSheet, wpSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
   } else if (preferTab === SHEET_NAME_AI_WORKING_PROF) {
-    ordered = [wpSheet, studentSheet, teacherSheet, mainSheet];
+    ordered = [wpSheet, studentSheet, teacherSheet, agentSheet, cyberSheet, vbSheet, regFormSheet, mainSheet];
+  } else if (preferTab === SHEET_NAME_AI_AGENT) {
+    ordered = [agentSheet, mainSheet, studentSheet, wpSheet, teacherSheet, cyberSheet, vbSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_AI_CYBERSECURITY) {
+    ordered = [cyberSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, vbSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_VISION_BOARD) {
+    ordered = [vbSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, regFormSheet];
+  } else if (preferTab === SHEET_NAME_REGISTER_FORM) {
+    ordered = [regFormSheet, mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, vbSheet];
   } else {
-    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet];
+    ordered = [mainSheet, studentSheet, wpSheet, teacherSheet, agentSheet, cyberSheet, vbSheet, regFormSheet];
   }
   const result = [];
   const seenNames = {};
@@ -800,6 +1160,17 @@ function doPost(e) {
     }
 
     if (body.paymentSuccess === true || body.action === "payment_success") {
+      if (isRegisterFormRegistration(body, null)) {
+        body.pageUrl = body.pageUrl || body.page || "";
+        body.orderId = body.orderId || body.razorpay_order_id || "";
+        body.paymentId = body.paymentId || body.razorpay_payment_id || "";
+        body.signature = body.signature || body.razorpay_signature || "";
+        const res = updatePaymentStatus(body);
+        if (res && res.success) {
+          res.communities = resolveRegisterFormCommunities(body.category, body.courses);
+        }
+        return createJsonResponse(res);
+      }
       const pCheck = isAiMasterclassPayload(body, null);
       if (!pCheck.isMatch) {
         writeToLogs("ISOLATION_SKIP", "Ignored foreign payment_success in ai_masterclass: " + pCheck.reason);
@@ -809,16 +1180,41 @@ function doPost(e) {
       return createJsonResponse(res);
     }
 
-    if (body.name && body.email && body.phone && !body.object) {
+    if (body.name && body.phone && !body.object && (body.email || isAiCybersecurityRegistration(body, null) || isAiVisionBoardRegistration(body, null) || isRegisterFormRegistration(body, null) || body.action === "register")) {
+      if (isRegisterFormRegistration(body, null)) {
+        body.pageUrl = body.pageUrl || body.page || "";
+        body.trackId = "register_form";
+        body.hasPdfMaterial = body.toolkit ? "YES" : "NO";
+        const validAmt = calculateRegisterFormAmount(body);
+        body.amount = validAmt;
+        const phoneStr = String(body.phone || "");
+        const isIntl = Boolean(phoneStr && phoneStr.indexOf("+91") !== 0);
+        const orderId = createRazorpayOrder(body);
+        saveToSheet(body, orderId);
+        saveRegistrationToLandingLeads(body, orderId);
+        return createJsonResponse({
+          success: true,
+          orderId: orderId,
+          keyId: getRazorpayKeyId(isIntl),
+          amount: validAmt,
+          leadId: body.leadId || orderId
+        });
+      }
       const pCheck = isAiMasterclassPayload(body, null);
       if (!pCheck.isMatch) {
         writeToLogs("ISOLATION_REJECT", "Rejected registration from foreign page: " + (body.pageUrl || "") + " (" + pCheck.reason + ")");
         return createJsonResponse({ success: false, error: "This endpoint only processes AI Masterclass registrations (" + pCheck.reason + ")" });
       }
+      const isIntl = Boolean(body.countryCode && body.countryCode !== "+91");
       const orderId = createRazorpayOrder(body);
       saveToSheet(body, orderId);
       saveRegistrationToLandingLeads(body, orderId);
-      return createJsonResponse({ success: true, orderId: orderId, leadId: body.leadId || orderId });
+      return createJsonResponse({
+        success: true,
+        orderId: orderId,
+        keyId: getRazorpayKeyId(isIntl),
+        leadId: body.leadId || orderId
+      });
     }
 
     if (body.object === "whatsapp_business_account") {
@@ -1574,6 +1970,33 @@ function resolveAiMasterclassTrackInfo(selectedTrack, sessionDate, sessionTime) 
   const lower = raw.toLowerCase();
   const dateLower = String(sessionDate || "").toLowerCase();
 
+  if (lower.indexOf("cybersecurity") !== -1 || lower.indexOf("cyber security") !== -1 || lower.indexOf("ai_cybersecurity") !== -1) {
+    return {
+      trackName: "AI Cyber Security",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_CYBERSECURITY,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI Cyber Security WhatsApp Community",
+      subjectTag: "AI Cyber Security (Live Hands-on Masterclass)"
+    };
+  }
+  if (lower.indexOf("vision board") !== -1 || lower.indexOf("vision_board") !== -1 || lower.indexOf("ai_vision_board") !== -1) {
+    return {
+      trackName: "AI Vision Board 2027",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_VISION_BOARD,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI Vision Board 2027 WhatsApp Community",
+      subjectTag: "AI Vision Board 2027 (Live Hands-on Masterclass)"
+    };
+  }
+  if (lower.indexOf("ai agent") !== -1 || lower.indexOf("ai_agent") !== -1 || lower.indexOf("build your first ai agent") !== -1) {
+    return {
+      trackName: "Build Your First AI Agent",
+      isFixedFriday: false,
+      whatsappLink: WHATSAPP_CONFIG.WA_GROUP_LINK_AI_AGENT,
+      scheduleText: "Upcoming Batch — Confirmed Date & Live Link Announced in AI-Agent Batch-101 WhatsApp Community",
+      subjectTag: "Build Your First AI Agent (Live Hands-on Workshop)"
+    };
+  }
   if (lower.indexOf("teacher") !== -1 || lower.indexOf("professor") !== -1) {
     return {
       trackName: "AI for Teachers",
@@ -2067,6 +2490,17 @@ function getVerifiedInvoiceRecord(sheet, paymentId, orderId, token, userContact)
 function validateMasterclassAmount(data) {
   const email = (data.email || "").toString().toLowerCase().trim();
   if (TEST_EMAILS.indexOf(email) !== -1 && Number(data.amount) === 1) return 1;
+  if (isRegisterFormRegistration(data, null)) {
+    return calculateRegisterFormAmount(data);
+  }
+  if (isAiCybersecurityRegistration(data, null)) {
+    const withToolkit = Boolean(data.toolkit) || String(data.hasPdfMaterial || "").toUpperCase() === "YES";
+    return withToolkit ? 499 : 99;
+  }
+  if (isAiVisionBoardRegistration(data, null)) {
+    const withToolkit = Boolean(data.toolkit) || String(data.hasPdfMaterial || "").toUpperCase() === "YES";
+    return withToolkit ? 499 : 99;
+  }
   const reqAmount = Number(data.amount) || 99;
   if (reqAmount < 99) return 99;
   return Math.round(reqAmount);
@@ -2097,7 +2531,7 @@ function createRazorpayOrder(data) {
       notes: {
         product_key: "ai_masterclass",
         track: trackInfo.trackName,
-        track_id: data.trackId || (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business"))),
+        track_id: data.trackId || (isRegisterFormRegistration(data, null) ? "register_form" : (isAiCybersecurityRegistration(data, null) ? "ai_cybersecurity" : (isAiVisionBoardRegistration(data, null) ? "ai_vision_board" : (isAiAgentRegistration(data, null) ? "ai_agent" : (isAiTeacherRegistration(data, null) ? "teachers" : (isAiStudentRegistration(data, null) ? "students" : (isAiWorkingProfessionalRegistration(data, null) ? "professionals" : "business"))))))),
         page_url: String(data.pageUrl || "").substring(0, 250),
         course: courseName,
         has_pdf_material: isPdfMaterial ? "YES" : "NO",
@@ -2245,9 +2679,20 @@ function saveToSheet(data, orderId) {
   }
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   assertSpreadsheetIsolation(ss);
-  const isTeacher = isAiTeacherRegistration(data, null);
-  const isStudent = !isTeacher && isAiStudentRegistration(data, null);
-  const isWorkingProf = !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
+  const isRegForm = isRegisterFormRegistration(data, null);
+  const isCybersecurity = !isRegForm && isAiCybersecurityRegistration(data, null);
+  const isVisionBoard = !isRegForm && !isCybersecurity && isAiVisionBoardRegistration(data, null);
+  const isTeacher = !isRegForm && !isCybersecurity && !isVisionBoard && isAiTeacherRegistration(data, null);
+  const isStudent = !isRegForm && !isCybersecurity && !isVisionBoard && !isTeacher && isAiStudentRegistration(data, null);
+  const isWorkingProf = !isRegForm && !isCybersecurity && !isVisionBoard && !isTeacher && !isStudent && isAiWorkingProfessionalRegistration(data, null);
+  const regFormPurchased = isRegForm
+    ? ([].concat(
+        (data.category && String(data.category).toLowerCase() !== "general") ? [data.category] : [],
+        Array.isArray(data.courses) ? data.courses : [],
+        data.toolkit ? ["Resource Toolkit"] : [],
+        data.filmmakingToolkit ? ["AI Filmmaking Toolkit"] : []
+      ).join(" + ") || "Masterclass")
+    : "";
   let sheet = getRegistrationTargetSheet(ss, data, null);
   repairMisalignedMasterclassRows(sheet);
   const layout = getRegSheetLayout(sheet);
@@ -2255,14 +2700,14 @@ function saveToSheet(data, orderId) {
   sheet.appendRow(buildRegSheetRow(layout, {
     timestamp: new Date(),
     name: sanitizeCell(data.name),
-    email: sanitizeCell(data.email),
+    email: sanitizeCell(data.email || ""),
     phone: "'" + String(data.phone || "").replace(/[^\d+\-\s]/g, ""),
-    profession: sanitizeCell(data.userType || (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business")))),
-    language: sanitizeCell(data.modeOfSession || data.language || "Online Session (Live)"),
+    profession: sanitizeCell(isRegForm ? (data.category || "General") : (data.userType || (isCybersecurity ? "AI Cyber Security" : (isVisionBoard ? "AI Vision Board 2027" : (isTeacher ? "AI for Teachers" : (isStudent ? "AI for Students (Career Guidance with AI)" : (isWorkingProf ? "AI for Working Professionals" : "AI for Business"))))))),
+    language: sanitizeCell(isRegForm ? regFormPurchased : (data.modeOfSession || data.language || "Online Session (Live)")),
     amount: validAmount,
     status: "INITIATED",
-    batch: sanitizeCell(data.batch || (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)")))),
-    sessionDate: sanitizeCell(data.sessionDate || ((isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
+    batch: sanitizeCell(data.batch || (isRegForm ? "Register-Form (Live Online)" : (isCybersecurity ? "AI Cyber Security (Live Online)" : (isVisionBoard ? "AI Vision Board 2027 (Live Online)" : (isTeacher ? "AI for Teachers (Live Online)" : (isStudent ? "AI for Students (Live Online)" : (isWorkingProf ? "AI for Working Professionals (Live Online)" : "AI for Business (Live Online)"))))))),
+    sessionDate: sanitizeCell(data.sessionDate || ((isRegForm || isCybersecurity || isTeacher || isStudent || isWorkingProf) ? "To Be Announced" : "Every Friday Evening")),
     orderId: orderId,
     paymentId: "",
     emailStatus: "WAITING",
@@ -2271,8 +2716,8 @@ function saveToSheet(data, orderId) {
     reminder2h: "NO",
     reminder15m: "NO",
     pageUrl: sanitizeCell(data.pageUrl || ""),
-    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
-    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
+    sessionTime: sanitizeCell(data.sessionTime || (isTeacher ? "5:30 PM – 8:30 PM IST" : ((isCybersecurity || isStudent || isWorkingProf) ? "To Be Announced" : "5:30 PM – 8:30 PM IST"))),
+    preferredSlot: sanitizeCell(data.preferredSlot || (isTeacher ? "To Be Announced (5:30 PM – 8:30 PM IST)" : ((isCybersecurity || isStudent || isWorkingProf) ? "Upcoming Batch (Date Announced in WhatsApp)" : "Every Friday Evening (5:30 PM – 8:30 PM IST)")))
   }));
 }
 
@@ -2463,11 +2908,13 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     assertSpreadsheetIsolation(ss);
-    const preferTab = isAiTeacherRegistration(extraData, null)
-      ? SHEET_NAME_AI_TEACHER
-      : (isAiStudentRegistration(extraData, null)
-        ? SHEET_NAME_AI_STUDENT
-        : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false));
+    const preferTab = isAiAgentRegistration(extraData, null)
+      ? SHEET_NAME_AI_AGENT
+      : (isAiTeacherRegistration(extraData, null)
+        ? SHEET_NAME_AI_TEACHER
+        : (isAiStudentRegistration(extraData, null)
+          ? SHEET_NAME_AI_STUDENT
+          : (isAiWorkingProfessionalRegistration(extraData, null) ? SHEET_NAME_AI_WORKING_PROF : false)));
     const candidateSheets = getAllRegistrationSheets(ss, preferTab);
 
     let sheet = null;
@@ -2565,10 +3012,11 @@ function processVerifiedMasterclassPayment(orderId, paymentId, isInternational, 
     const isTeacherTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_TEACHER;
     const isStudentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_STUDENT;
     const isWorkingProfTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_WORKING_PROF;
+    const isAgentTab = typeof sheet.getName === "function" && sheet.getName() === SHEET_NAME_AI_AGENT;
     const selectedTrack = String(
       row[4] ||
       (extraData && (extraData.userType || extraData.course)) ||
-      (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students (Career Guidance with AI)" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business")))
+      (isAgentTab ? "Build Your First AI Agent" : (isTeacherTab ? "AI for Teachers" : (isStudentTab ? "AI for Students (Career Guidance with AI)" : (isWorkingProfTab ? "AI for Working Professionals" : "AI for Business"))))
     ).replace(/^'/, "").trim();
 
     // Partial Failure Recovery: Check if invoice was already created in FunnelsDone / PDF in a previous attempt
@@ -3103,7 +3551,7 @@ function checkAndSendReminders() {
       const phone = row[3] ? row[3].toString().replace(/\D/g, '') : ""; 
       if (!phone) continue;
       const name = row[1];
-      const trackHint = row[4] || (sName === SHEET_NAME_AI_TEACHER ? "AI for Teachers" : (sName === SHEET_NAME_AI_STUDENT ? "AI for Students" : (sName === SHEET_NAME_AI_WORKING_PROF ? "AI for Working Professionals" : "AI for Business")));
+      const trackHint = row[4] || (sName === SHEET_NAME_AI_AGENT ? "Build Your First AI Agent" : (sName === SHEET_NAME_AI_TEACHER ? "AI for Teachers" : (sName === SHEET_NAME_AI_STUDENT ? "AI for Students" : (sName === SHEET_NAME_AI_WORKING_PROF ? "AI for Working Professionals" : "AI for Business"))));
       const trackInfo = resolveAiMasterclassTrackInfo(trackHint, row[layout.sessionDate], row[layout.sessionTime]);
       
       try {

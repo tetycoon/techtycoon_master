@@ -46,6 +46,30 @@
       "dest": "/ai-bundle/$1"
     },
     {
+      "src": "/ai-cybersecurity/?$",
+      "dest": "/ai-cybersecurity/index.html"
+    },
+    {
+      "src": "/ai-cybersecurity/(.*)",
+      "dest": "/ai-cybersecurity/$1"
+    },
+    {
+      "src": "/ai_vision_board/?$",
+      "dest": "/ai_vision_board/index.html"
+    },
+    {
+      "src": "/ai_vision_board/(.*)",
+      "dest": "/ai_vision_board/$1"
+    },
+    {
+      "src": "/ai-vision-board/?$",
+      "dest": "/ai_vision_board/index.html"
+    },
+    {
+      "src": "/ai-vision-board/(.*)",
+      "dest": "/ai_vision_board/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
