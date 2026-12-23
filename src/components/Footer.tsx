@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-wordmark.png';
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -31,20 +31,13 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-20">
           {/* Logo and Description */}
           <div className="md:col-span-1">
-            <Link to="/" className="flex items-center gap-3 mb-6 group">
-              <div className="relative">
-                <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-opacity"></div>
-                  <div className="relative p-2 rounded-full bg-gray-800/80 border border-gray-700 backdrop-blur-sm">
-                    <img
-                      src={logo}
-                      alt="Tech Tycoon Logo"
-                      className="w-10 h-10 object-contain"
-                    />
-                  </div>
-              </div>
-              <div className="flex flex-col">
-                <span className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent whitespace-nowrap pr-3">Tech Tycoon</span>
-                <span className="text-xs text-gray-400 whitespace-nowrap pr-2">Digital Solution LLP</span>
+            <Link to="/" className="inline-flex items-center mb-6 group">
+              <div className="bg-white/95 px-3 py-1.5 rounded-xl shadow-md transition-transform group-hover:scale-[1.02]">
+                <img
+                  src={logo}
+                  alt="Tech Tycoon Digital Solution LLP"
+                  className="h-10 sm:h-11 w-auto object-contain"
+                />
               </div>
             </Link>
             <p className="text-gray-400 mb-6 leading-relaxed text-sm max-w-xs">

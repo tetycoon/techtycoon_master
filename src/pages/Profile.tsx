@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FiMail, 
-  FiPhone, 
   FiLinkedin, 
   FiAward, 
   FiBookOpen, 
@@ -408,11 +407,8 @@ const Profile: React.FC = () => {
                   
                   {/* Contact Info Quick Badges */}
                   <div className="flex flex-wrap gap-4 mb-6 text-sm text-gray-600 dark:text-gray-400">
-                    <a href="mailto:saiskillsage@gmail.com" className="flex items-center gap-2 hover:text-blue-600 transition-colors">
-                      <FiMail className="text-blue-600 w-4 h-4" /> saiskillsage@gmail.com
-                    </a>
-                    <a href="tel:+917305182420" className="flex items-center gap-2 hover:text-blue-600 transition-colors">
-                      <FiPhone className="text-blue-600 w-4 h-4" /> +91 73051 82420
+                    <a href="mailto:rpsaibabu@techtycoon.in" className="flex items-center gap-2 hover:text-blue-600 transition-colors">
+                      <FiMail className="text-blue-600 w-4 h-4" /> rpsaibabu@techtycoon.in
                     </a>
                   </div>
 

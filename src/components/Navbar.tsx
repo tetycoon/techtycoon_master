@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from './ThemeProvider';
 import { ThemeToggle } from './ui/ThemeToggle';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo-wordmark.png';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -70,53 +70,21 @@ const Navbar: React.FC = () => {
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-14 relative z-10">
-        <Link to="/" className="flex items-center gap-2 group">
+        <Link to="/" className="flex items-center group">
           <motion.div
-            initial={{ rotate: -10, scale: 0.8 }}
-            animate={{ rotate: 0, scale: 1 }}
-            transition={{ duration: 0.7, type: "spring" }}
-            className="relative"
-            whileHover={{ scale: 1.1, rotate: -5 }}
-            whileTap={{ scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.4, type: "spring" }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            className="dark:bg-white/95 dark:px-2.5 dark:py-1 dark:rounded-lg transition-colors"
           >
-            {/* Enhanced glow effect behind logo with pulse animation */}
-            <motion.div
-              className="absolute -inset-0.5 bg-gradient-to-r from-primary-500 to-secondary-400 rounded-full blur-md opacity-70 dark:opacity-90 group-hover:opacity-100 transition-opacity"
-              animate={{
-                scale: [1, 1.05, 1],
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                repeatType: 'loop',
-              }}
+            <img
+              src={logo}
+              alt="Tech Tycoon Digital Solution LLP"
+              className="h-9 sm:h-10 w-auto object-contain"
             />
-            <div className="relative bg-white dark:bg-gray-800 rounded-full p-1.5 shadow-lg">
-              <img
-                src={logo}
-                alt="Tech Tycoon Logo"
-                className="w-8 h-8 object-contain"
-              />
-            </div>
           </motion.div>
-          <div className="flex flex-col">
-            <motion.span
-              className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-secondary-500 leading-tight pr-3"
-              initial={{ opacity: 0, x: -5 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2, duration: 0.3 }}
-            >
-              Tech Tycoon
-            </motion.span>
-            <motion.span
-              className="hidden sm:inline-block text-xs text-gray-500 dark:text-gray-400 font-medium leading-tight pr-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.3 }}
-            >
-              Digital Solution LLP
-            </motion.span>
-          </div>
         </Link>
 
         {/* Desktop Navigation */}
@@ -142,7 +110,7 @@ const Navbar: React.FC = () => {
             transition={{ delay: 0.55, duration: 0.3 }}
           >
             <a
-              href="https://aitycoon.in/"
+              href="https://course.techtycoon.in/"
               target="_blank"
               rel="noopener noreferrer"
               className="relative group"
@@ -260,7 +228,7 @@ const Navbar: React.FC = () => {
                   transition={{ delay: 0.1, duration: 0.3 }}
                 >
                   <a
-                    href="https://aitycoon.in/"
+                    href="https://course.techtycoon.in/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="relative group block w-full mb-3"
